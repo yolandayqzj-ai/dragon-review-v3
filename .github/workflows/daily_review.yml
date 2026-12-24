@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: dragon-review-v3-market-data
+  cancel-in-progress: false
+
 jobs:
   run-daily-review:
     runs-on: ubuntu-latest
