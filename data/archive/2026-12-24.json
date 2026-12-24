@@ -1,7 +1,7 @@
 {
   "version": "V3-AUTO",
   "trade_date": "2026-12-24",
-  "generated_at": "2026-12-24 19:19:29 CST",
+  "generated_at": "2026-12-25 07:40:12 CST",
   "source": "GitHub Actions · 新浪/腾讯公开行情自动跑盘",
   "market": {
     "indices": [
@@ -37,8 +37,8 @@
     "dt_count": 30,
     "broken_count": 30,
     "seal_rate": 68.8,
-    "max_boards": 6,
-    "temperature": 68,
+    "max_boards": 5,
+    "temperature": 66,
     "regime": "存量缩量博弈期",
     "position_cap": "严控 2—3 成试错，只买分歧承接、不追高开一致",
     "macro_notes": [
@@ -54,10 +54,273 @@
     "pool_lurk_bj_central": 4
   },
   "lhb_radar": {
-    "bull_lock": [],
-    "warn_trap": []
+    "bull_lock": [
+      {
+        "code": "301550",
+        "name": "斯菱智驱",
+        "tag": "T1真合力锁仓(机构+4090万 + 北向+3122万)",
+        "tier": "T1"
+      }
+    ],
+    "warn_trap": [
+      {
+        "code": "603755",
+        "name": "日辰股份",
+        "tag": "T3量化倒T/散户接盘预警(国泰海通证券股份有限(对称度78%), 高盛（中国）证券有限(对称度98%))"
+      },
+      {
+        "code": "688265",
+        "name": "南模生物",
+        "tag": "T3量化倒T/散户接盘预警(高盛（中国）证券有限(对称度84%), 摩根大通证券（中国）(对称度94%))"
+      },
+      {
+        "code": "002472",
+        "name": "双环传动",
+        "tag": "T3量化倒T/散户接盘预警(深股通专用(对称度89%), 机构专用(对称度80%))"
+      },
+      {
+        "code": "002724",
+        "name": "海洋王",
+        "tag": "T3量化倒T/散户接盘预警(机构专用(对称度96%), 深股通专用(对称度80%))"
+      },
+      {
+        "code": "301261",
+        "name": "恒工精密",
+        "tag": "T4主力集体派发(机构+北向净流出-8609万)"
+      }
+    ]
   },
-  "pool_1to2": [],
+  "pool_1to2": [
+    {
+      "code": "301550",
+      "name": "斯菱智驱",
+      "sector": "汽车制造业",
+      "board_type": "双创20cm",
+      "close": 138.92,
+      "pct_chg": 20.0,
+      "turnover": 9.08,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 9984.2,
+      "seal_to_amount": 4.0,
+      "seal_to_float": 0.35,
+      "sector_zt_count": 10,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T1",
+      "lhb_score": 2.0,
+      "lhb_tag": "T1真合力锁仓(机构+4090万 + 北向+3122万)",
+      "seat_highlights": [
+        "机构+4090万",
+        "北向+3122万"
+      ],
+      "strategy_score": 7.1,
+      "total_score": 9.1,
+      "ma5": 123.99,
+      "catalyst": "汽车制造业首板活口(板块涨停10只)，首封10:00:00",
+      "plan": "封成比4.0% / 封流比0.35%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(123.99)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 1
+    },
+    {
+      "code": "000837",
+      "name": "秦川机床",
+      "sector": "通用设备制造业",
+      "board_type": "主板10%",
+      "close": 12.43,
+      "pct_chg": 10.0,
+      "turnover": 4.04,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 16139.6,
+      "seal_to_amount": 32.4,
+      "seal_to_float": 1.29,
+      "sector_zt_count": 8,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口封成比验伪)",
+      "seat_highlights": [],
+      "strategy_score": 9.0,
+      "total_score": 9.0,
+      "ma5": 11.31,
+      "catalyst": "通用设备制造业首板活口(板块涨停8只)，首封10:00:00",
+      "plan": "封成比32.4% / 封流比1.29%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(11.31)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 2
+    },
+    {
+      "code": "003033",
+      "name": "征和工业",
+      "sector": "通用设备制造业",
+      "board_type": "主板10%",
+      "close": 90.07,
+      "pct_chg": 10.0,
+      "turnover": 4.05,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 12342.3,
+      "seal_to_amount": 43.3,
+      "seal_to_float": 1.69,
+      "sector_zt_count": 8,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口封成比验伪)",
+      "seat_highlights": [],
+      "strategy_score": 9.0,
+      "total_score": 9.0,
+      "ma5": 86.43,
+      "catalyst": "通用设备制造业首板活口(板块涨停8只)，首封10:00:00",
+      "plan": "封成比43.3% / 封流比1.69%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(86.43)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 3
+    },
+    {
+      "code": "301119",
+      "name": "正强股份",
+      "sector": "汽车制造业",
+      "board_type": "双创20cm",
+      "close": 32.36,
+      "pct_chg": 19.98,
+      "turnover": 9.85,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 3007.9,
+      "seal_to_amount": 8.4,
+      "seal_to_float": 0.79,
+      "sector_zt_count": 10,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T2",
+      "lhb_score": 0.3,
+      "lhb_tag": "常规席位接力(机构+985万)",
+      "seat_highlights": [
+        "机构+985万"
+      ],
+      "strategy_score": 8.4,
+      "total_score": 8.7,
+      "ma5": 28.01,
+      "catalyst": "汽车制造业首板活口(板块涨停10只)，首封10:00:00",
+      "plan": "封成比8.4% / 封流比0.79%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(28.01)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 4
+    },
+    {
+      "code": "002212",
+      "name": "天融信",
+      "sector": "软件和信息技术服务业",
+      "board_type": "主板10%",
+      "close": 7.7,
+      "pct_chg": 10.0,
+      "turnover": 4.38,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 21442.8,
+      "seal_to_amount": 54.5,
+      "seal_to_float": 2.39,
+      "sector_zt_count": 3,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口封成比验伪)",
+      "seat_highlights": [],
+      "strategy_score": 8.6,
+      "total_score": 8.6,
+      "ma5": 7.22,
+      "catalyst": "软件和信息技术服务业首板活口(板块涨停3只)，首封10:00:00",
+      "plan": "封成比54.5% / 封流比2.39%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(7.22)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 5
+    },
+    {
+      "code": "603270",
+      "name": "金帝股份",
+      "sector": "通用设备制造业",
+      "board_type": "主板10%",
+      "close": 33.24,
+      "pct_chg": 9.99,
+      "turnover": 7.12,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 6679.6,
+      "seal_to_amount": 27.8,
+      "seal_to_float": 1.94,
+      "sector_zt_count": 8,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口封成比验伪)",
+      "seat_highlights": [],
+      "strategy_score": 8.5,
+      "total_score": 8.5,
+      "ma5": 31.5,
+      "catalyst": "通用设备制造业首板活口(板块涨停8只)，首封10:00:00",
+      "plan": "封成比27.8% / 封流比1.94%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(31.5)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 6
+    },
+    {
+      "code": "603028",
+      "name": "赛福天",
+      "sector": "电气机械和器材制造业",
+      "board_type": "主板10%",
+      "close": 6.61,
+      "pct_chg": 9.98,
+      "turnover": 3.67,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 3387.8,
+      "seal_to_amount": 50.3,
+      "seal_to_float": 1.81,
+      "sector_zt_count": 5,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口封成比验伪)",
+      "seat_highlights": [],
+      "strategy_score": 8.3,
+      "total_score": 8.3,
+      "ma5": 6.32,
+      "catalyst": "电气机械和器材制造业首板活口(板块涨停5只)，首封10:00:00",
+      "plan": "封成比50.3% / 封流比1.81%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(6.32)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 7
+    },
+    {
+      "code": "603348",
+      "name": "文灿股份",
+      "sector": "金属制品业",
+      "board_type": "主板10%",
+      "close": 15.04,
+      "pct_chg": 10.02,
+      "turnover": 1.21,
+      "first_seal_time": "10:00:00",
+      "seal_amount_wan": 3953.1,
+      "seal_to_amount": 70.1,
+      "seal_to_float": 0.84,
+      "sector_zt_count": 7,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T2",
+      "lhb_score": 0.3,
+      "lhb_tag": "常规席位接力(无明显倒T)",
+      "seat_highlights": [],
+      "strategy_score": 7.9,
+      "total_score": 8.2,
+      "ma5": 13.9,
+      "catalyst": "金属制品业首板活口(板块涨停7只)，首封10:00:00",
+      "plan": "封成比70.1% / 封流比0.84%。次日9:20-9:25盯平开~+3.5%良性承接（高开>=5%缩量一致防量化砸盘不追）；分歧回踩分时均价线转强试错，破5日线(13.9)或30分钟三死叉止损。",
+      "status": "待观察",
+      "rank": 8
+    }
+  ],
   "pool_lurk": [
     {
       "code": "600941",
@@ -318,16 +581,22 @@
       "reason": "历史高位+指数调仓抛压观察期（禁做长线底仓）"
     },
     {
+      "code": "600606",
+      "name": "绿地控股",
+      "tag": "面值退市红线",
+      "reason": "收盘 0.88 元逼近/跌破1元面值线，严格一票否决"
+    },
+    {
       "code": "600567",
       "name": "山鹰国际",
       "tag": "面值退市红线",
       "reason": "收盘 0.58 元逼近/跌破1元面值线，严格一票否决"
     },
     {
-      "code": "600606",
-      "name": "绿地控股",
+      "code": "002269",
+      "name": "美邦服饰",
       "tag": "面值退市红线",
-      "reason": "收盘 0.88 元逼近/跌破1元面值线，严格一票否决"
+      "reason": "收盘 0.61 元逼近/跌破1元面值线，严格一票否决"
     },
     {
       "code": "000926",
@@ -336,10 +605,10 @@
       "reason": "收盘 0.56 元逼近/跌破1元面值线，严格一票否决"
     },
     {
-      "code": "002146",
-      "name": "荣盛发展",
-      "tag": "面值退市红线",
-      "reason": "收盘 0.45 元逼近/跌破1元面值线，严格一票否决"
+      "code": "301261",
+      "name": "恒工精密",
+      "tag": "T4机构北向派发",
+      "reason": "T4主力集体派发(机构+北向净流出-8609万)"
     }
   ]
 }
