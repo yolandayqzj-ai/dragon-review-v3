@@ -32,6 +32,7 @@ SINA_LHB_JSONP = "https://vip.stock.finance.sina.com.cn/q/api/jsonp.php/var%20de
 TENCENT_QT = "https://qt.gtimg.cn/q="
 TENCENT_KLINE = "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get"
 TENCENT_MINUTE = "https://web.ifzq.gtimg.cn/appstock/app/minute/query"
+TENCENT_HISTORY_MINUTE = "https://web.ifzq.gtimg.cn/appstock/app/day/query"
 
 SINA_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -333,22 +334,14 @@ def fetch_industry_map() -> Dict[str, str]:
 # ---------------------------------------------------------------------
 # 2. 涨停池 / 炸板池（新浪快照 + 腾讯涨停价/封单/分时/日线）
 # ---------------------------------------------------------------------
-def _minute_details(code: str, limit_px: float, date_yyyymmdd: str = "") -> Tuple[str, int]:
-    """返回 (首次封板时间 HHMMSS, 炸板次数)；仅使用与目标交易日一致的分时数据。"""
-    url = f"{TENCENT_MINUTE}?code={to_tencent_code(code)}"
-    data = _get_json(url, TENCENT_HEADERS, timeout=10, retries=1)
-    if not data:
-        return "100000", 0
-    tc = to_tencent_code(code)
-    node = (data.get("data") or {}).get(tc) or {}
-    inner = node.get("data") or {}
-    if date_yyyymmdd and str(inner.get("date", "")).replace("-", "")[:8] != date_yyyymmdd:
-        return "100000", 0
-    rows = inner.get("data") or []
+def _scan_minute_rows(rows, limit_px: float) -> Tuple[str, int]:
+    """从分钟价格序列计算 (首次封板时间 HHMMSS, 炸板次数)。"""
     first_seal = ""
     broken = 0
     was_limit = False
-    for row in rows:
+    for row in rows or []:
+        if isinstance(row, str):
+            row = row.split()
         if len(row) < 2:
             continue
         t = str(row[0]).strip()
@@ -366,6 +359,34 @@ def _minute_details(code: str, limit_px: float, date_yyyymmdd: str = "") -> Tupl
             broken += 1
         was_limit = at_limit
     return first_seal or "100000", broken
+
+
+def _minute_details(code: str, limit_px: float, date_yyyymmdd: str = "") -> Tuple[str, int]:
+    """返回 (首次封板时间 HHMMSS, 炸板次数)；仅使用与目标交易日一致的分时数据。
+    当日运行用实时分时，重跑历史日期时回退到腾讯历史分时（最近 5 个交易日）。
+    """
+    tc = to_tencent_code(code)
+    rows = None
+    data = _get_json(f"{TENCENT_MINUTE}?code={tc}", TENCENT_HEADERS, timeout=10, retries=1)
+    if data:
+        inner = ((data.get("data") or {}).get(tc) or {}).get("data") or {}
+        if not date_yyyymmdd or str(inner.get("date", "")).replace("-", "")[:8] == date_yyyymmdd:
+            rows = inner.get("data") or []
+
+    if rows is None and date_yyyymmdd and len(date_yyyymmdd) == 8:
+        date_iso = f"{date_yyyymmdd[:4]}-{date_yyyymmdd[4:6]}-{date_yyyymmdd[6:]}"
+        hist = _get_json(
+            f"{TENCENT_HISTORY_MINUTE}?code={tc}&date={date_iso}",
+            TENCENT_HEADERS,
+            timeout=10,
+            retries=1,
+        )
+        if hist:
+            for day in ((hist.get("data") or {}).get(tc) or {}).get("data") or []:
+                if str(day.get("date", "")).replace("-", "")[:8] == date_yyyymmdd:
+                    rows = [str(x).split() for x in (day.get("data") or [])]
+                    break
+    return _scan_minute_rows(rows, limit_px)
 
 
 def _consecutive_boards(code: str, date_iso: str, ratio: float) -> int:
