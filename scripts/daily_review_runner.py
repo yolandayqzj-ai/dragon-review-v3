@@ -30,6 +30,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+import public_market_data as pmd
+
 logging.basicConfig(
     level=logging.INFO,
     format="[%(asctime)s] %(levelname)s %(message)s",
@@ -350,103 +352,39 @@ def compute_market_temperature(
 
 
 # =========================================================
-# 实盘 AkShare 抓取与双池构建主流程
+# 实盘公开行情（新浪 + 腾讯）抓取与双池构建主流程
 # =========================================================
-def is_trading_day(ak, trade_date_yyyymmdd: str) -> bool:
-    df = retry_call(ak.tool_trade_date_hist_sina, retries=3, default=None)
-    if df is None or df.empty:
-        # 兜底：至少跳过周末
-        dt = datetime.datetime.strptime(trade_date_yyyymmdd, "%Y%m%d")
-        return dt.weekday() < 5
-    dates = {pd.to_datetime(d).strftime("%Y%m%d") for d in df["trade_date"].tolist()}
-    return trade_date_yyyymmdd in dates
+def is_trading_day(trade_date_yyyymmdd: str) -> bool:
+    dates = pmd.fetch_trade_dates()
+    if dates:
+        return trade_date_yyyymmdd in dates
+    # 兜底：至少跳过周末
+    dt = datetime.datetime.strptime(trade_date_yyyymmdd, "%Y%m%d")
+    return dt.weekday() < 5
 
 
-def fetch_indices_ak(ak) -> List[dict]:
-    targets = [
-        ("000001", "上证指数", "sh000001"),
-        ("399001", "深证成指", "sz399001"),
-        ("399006", "创业板指", "sz399006"),
-        ("000688", "科创50", "sh000688"),
-    ]
-    results = []
-    df_em = retry_call(ak.stock_zh_index_spot_em, retries=2, default=None)
-    if df_em is not None and not df_em.empty:
-        code_map = {str(r["代码"]).strip(): r for _, r in df_em.iterrows()}
-        for code, name, _ in targets:
-            r = code_map.get(code)
-            if r is not None:
-                results.append({
-                    "name": name,
-                    "code": code,
-                    "close": round(safe_float(r.get("最新价")), 2),
-                    "pct_chg": round(safe_float(r.get("涨跌幅")), 2),
-                })
-    if len(results) == 4:
-        return results
-
-    # 兜底接口：新浪日线最近一日
-    results = []
-    for code, name, sina_sym in targets:
-        df_h = retry_call(ak.stock_zh_index_daily_em, symbol=sina_sym, retries=2, default=None)
-        if df_h is not None and len(df_h) >= 2:
-            c1 = safe_float(df_h.iloc[-1]["close"])
-            c0 = safe_float(df_h.iloc[-2]["close"])
-            pct = round((c1 - c0) / c0 * 100.0, 2) if c0 > 0 else 0.0
-            results.append({"name": name, "code": code, "close": round(c1, 2), "pct_chg": pct})
-        else:
-            results.append({"name": name, "code": code, "close": 0.0, "pct_chg": 0.0})
-    return results
-
-
-def fetch_single_kline(ak, code: str, end_date: str) -> Tuple[str, Optional[dict]]:
-    start_date = (datetime.datetime.strptime(end_date, "%Y%m%d") - datetime.timedelta(days=430)).strftime("%Y%m%d")
-    time.sleep(random.uniform(0.08, 0.25))
-    df = retry_call(
-        ak.stock_zh_a_hist,
-        symbol=code,
-        period="daily",
-        start_date=start_date,
-        end_date=end_date,
-        adjust="qfq",
-        retries=2,
-        base_delay=1.0,
-        default=None,
-    )
+def fetch_single_kline(code: str, end_date: str) -> Tuple[str, Optional[dict]]:
+    time.sleep(random.uniform(0.04, 0.12))
+    df = pmd.fetch_daily_kline(code, end_date, count=330)
     return code, calc_tech_metrics(df)
 
 
-def fetch_lhb_seats_for_code(ak, code: str, trade_date: str) -> List[dict]:
-    seats: Dict[str, dict] = {}
-    for flag in ("买入", "卖出"):
-        time.sleep(random.uniform(0.08, 0.2))
-        df = retry_call(
-            ak.stock_lhb_stock_detail_em,
-            symbol=code,
-            date=trade_date,
-            flag=flag,
-            retries=2,
-            default=None,
-        )
-        if df is None or df.empty:
-            continue
-        for _, r in df.iterrows():
-            sname = str(r.get("交易营业部名称", "")).strip()
-            if not sname:
-                continue
-            buy_wan = safe_float(r.get("买入金额", 0.0)) / 1e4
-            sell_wan = safe_float(r.get("卖出金额", 0.0)) / 1e4
-            if sname not in seats:
-                seats[sname] = {"seat_name": sname, "buy_amount": 0.0, "sell_amount": 0.0}
-            seats[sname]["buy_amount"] = max(seats[sname]["buy_amount"], round(buy_wan, 1))
-            seats[sname]["sell_amount"] = max(seats[sname]["sell_amount"], round(sell_wan, 1))
-    return list(seats.values())
+def enrich_gain_60d(spot_df: pd.DataFrame, date_iso: str) -> pd.Series:
+    """仅对高换手标的补算 60 日涨幅，用于『高位死亡换手』排雷。"""
+    gains = pd.Series(0.0, index=spot_df.index)
+    targets = spot_df[spot_df["换手率"] >= 25.0]
+    for idx, r in targets.iterrows():
+        df = pmd.fetch_daily_kline(str(r["code"]), date_iso, count=90)
+        if df is not None and len(df) >= 61:
+            c_now = float(df.iloc[-1]["收盘"])
+            c_60 = float(df.iloc[-60]["收盘"])
+            if c_60 > 0:
+                gains.loc[idx] = round((c_now - c_60) / c_60 * 100.0, 2)
+    return gains
 
 
 def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional[dict]:
-    import akshare as ak
-
-    if not force and not is_trading_day(ak, trade_date_yyyymmdd):
+    if not force and not is_trading_day(trade_date_yyyymmdd):
         logger.info("%s 为非交易日，跳过本次跑盘（可用 --force 强制运行）。", trade_date_yyyymmdd)
         return None
 
@@ -466,11 +404,11 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
     a50_codes = set(overrides.get("a50_or_long_cap_codes", []))
     focus_lurk_codes = set(overrides.get("focus_lurk_codes", []))
 
-    # 1. 大盘指数与全市场快照
-    indices = fetch_indices_ak(ak)
-    spot_df = retry_call(ak.stock_zh_a_spot_em, retries=3, default=None)
+    # 1. 大盘指数与全市场快照（新浪 + 腾讯，不触碰东方财富 push2）
+    indices = pmd.fetch_indices()
+    spot_df = pmd.fetch_spot_df()
     if spot_df is None or spot_df.empty:
-        raise RuntimeError("全市场现货快照 ak.stock_zh_a_spot_em 抓取失败，终止本次更新以保护历史数据。")
+        raise RuntimeError("全市场现货快照（新浪行情）抓取失败，终止本次更新以保护历史数据。")
 
     spot_df["code"] = spot_df["代码"].astype(str).str.strip().str.zfill(6)
     spot_df["name"] = spot_df["名称"].astype(str).str.strip()
@@ -486,6 +424,7 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
         spot_df["gain_60d_spot"] = 0.0
 
     valid_spot = spot_df[spot_df["close"].notna() & (spot_df["close"] > 0)].copy()
+    valid_spot["gain_60d_spot"] = enrich_gain_60d(valid_spot, date_iso)
     total_amount_yi = round(float(valid_spot["amount"].sum()) / 1e8, 0)
     up_count = int((valid_spot["pct_chg"] > 0).sum())
     down_count = int((valid_spot["pct_chg"] < 0).sum())
@@ -493,26 +432,17 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
 
     spot_lookup = {r["code"]: r for _, r in valid_spot.iterrows()}
 
-    # 2. 涨停池与炸板池
-    zt_df = retry_call(ak.stock_zt_pool_em, date=trade_date_yyyymmdd, retries=3, default=pd.DataFrame())
-    zb_df = retry_call(ak.stock_zt_pool_zbgc_em, date=trade_date_yyyymmdd, retries=2, default=pd.DataFrame())
+    # 2. 涨停池与炸板池（新浪快照 + 腾讯涨停价/封单/分时）
+    industry_map = pmd.fetch_industry_map()
+    zt_df, zb_df = pmd.fetch_limit_pools(spot_df, industry_map, date_iso)
 
     zt_count = len(zt_df) if zt_df is not None else 0
     broken_count = len(zb_df) if zb_df is not None else 0
     seal_rate = round(zt_count / (zt_count + broken_count) * 100.0, 1) if (zt_count + broken_count) > 0 else 0.0
     max_boards = int(pd.to_numeric(zt_df["连板数"], errors="coerce").max()) if (zt_df is not None and not zt_df.empty and "连板数" in zt_df.columns) else 1
 
-    # 3. 龙虎榜总表（找出今日上榜股票集合）
-    lhb_df = retry_call(
-        ak.stock_lhb_detail_em,
-        start_date=trade_date_yyyymmdd,
-        end_date=trade_date_yyyymmdd,
-        retries=2,
-        default=pd.DataFrame(),
-    )
-    lhb_codes = set()
-    if lhb_df is not None and not lhb_df.empty and "代码" in lhb_df.columns:
-        lhb_codes = {str(c).strip().zfill(6) for c in lhb_df["代码"].tolist()}
+    # 3. 龙虎榜名单与营业部买卖席位（新浪财经 JSONP）
+    lhb_codes, seats_by_code = pmd.fetch_lhb(trade_date_yyyymmdd)
     logger.info("涨停 %d 只 | 炸板 %d 只 | 封板率 %.1f%% | 龙虎榜 %d 只", zt_count, broken_count, seal_rate, len(lhb_codes))
 
     # 4. 自动构建排雷黑名单 (Global Veto)
@@ -625,7 +555,7 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
     logger.info("准备并发拉取 %d 只候选标的的 260 日均线与缩量特征...", len(all_kline_codes))
     tech_map: Dict[str, dict] = {}
     with ThreadPoolExecutor(max_workers=4) as ex:
-        futures = {ex.submit(fetch_single_kline, ak, c, trade_date_yyyymmdd): c for c in all_kline_codes}
+        futures = {ex.submit(fetch_single_kline, c, trade_date_yyyymmdd): c for c in all_kline_codes}
         for fut in as_completed(futures):
             code, metrics = fut.result()
             if metrics is not None:
@@ -645,7 +575,7 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
         tech = tech_map.get(code)
 
         # 龙虎榜席位穿透
-        seats = fetch_lhb_seats_for_code(ak, code, trade_date_yyyymmdd) if code in lhb_codes else []
+        seats = seats_by_code.get(code, []) if code in lhb_codes else []
         lhb_score, lhb_tier, lhb_tag, is_fatal_t4, seat_highlights = evaluate_lhb_seats(
             seats, item["amount_wan"], youzi_cfg
         )
@@ -845,7 +775,7 @@ def run_live_pipeline(trade_date_yyyymmdd: str, force: bool = False) -> Optional
         "version": "V3-AUTO",
         "trade_date": date_iso,
         "generated_at": beijing_now().strftime("%Y-%m-%d %H:%M:%S CST"),
-        "source": "GitHub Actions · AkShare 自动跑盘",
+        "source": "GitHub Actions · 新浪/腾讯公开行情自动跑盘",
         "market": {
             "indices": indices,
             "total_amount_yi": total_amount_yi,

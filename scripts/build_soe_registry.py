@@ -14,10 +14,10 @@
 
 import os
 import csv
-import time
 import logging
 from typing import Dict, Set
-import pandas as pd
+
+import public_market_data as pmd
 
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s %(message)s")
 logger = logging.getLogger("soe_builder")
@@ -46,51 +46,42 @@ def load_existing(path: str) -> Dict[str, dict]:
     return existing
 
 
-def fetch_board_codes(ak, board_name: str, board_type: str = "concept") -> Set[str]:
-    """抓取东方财富概念板块或地域板块成分股代码集合"""
+def fetch_matching_sector_codes(index: Dict[str, str], keywords: Set[str]) -> Set[str]:
+    """按板块名关键字匹配新浪概念/地域节点并合并成分股代码。"""
     codes: Set[str] = set()
-    for attempt in range(3):
+    for node, label in index.items():
+        if not any(k in label for k in keywords):
+            continue
         try:
-            if board_type == "concept":
-                df = ak.stock_board_concept_cons_em(symbol=board_name)
-            else:
-                df = ak.stock_board_industry_cons_em(symbol=board_name)
-            if df is not None and not df.empty and "代码" in df.columns:
-                codes = {str(c).strip().zfill(6) for c in df["代码"].tolist()}
-                logger.info("板块 [%s] 获取成功，共 %d 只", board_name, len(codes))
-                return codes
+            found = pmd.fetch_sector_codes(node)
+            logger.info("板块 [%s] 获取成功，共 %d 只", label, len(found))
+            codes |= found
         except Exception as exc:
-            logger.warning("板块 [%s] 第 %d 次抓取失败: %s", board_name, attempt + 1, exc)
-            time.sleep(2 * (attempt + 1))
+            logger.warning("板块 [%s] 抓取失败: %s", label, exc)
     return codes
 
 
 def main():
-    import akshare as ak
-
     existing = load_existing(SOE_CSV)
     logger.info("已加载本地手工校准底表: %d 条", len(existing))
 
-    # 1. 拉取全市场 A 股列表
-    spot_df = ak.stock_zh_a_spot_em()
+    # 1. 拉取全市场 A 股列表（新浪全市场快照，无东方财富 push2）
+    spot_df = pmd.fetch_spot_df()
+    if spot_df is None or spot_df.empty:
+        raise RuntimeError("新浪全市场快照抓取失败，终止本次更新以保护底表。")
     code_to_name = {
         str(r["代码"]).strip().zfill(6): str(r["名称"]).strip()
         for _, r in spot_df.iterrows()
     }
     logger.info("全市场 A 股总数: %d", len(code_to_name))
 
-    # 2. 通过概念板块快速构建央企 / 国企 / 北京板块集合（毫秒级，避免逐只请求 5000 次 F10 被封）
-    central_codes = set()
-    for name in ["央企国企改革", "中字头股票", "央企改革"]:
-        central_codes |= fetch_board_codes(ak, name, "concept")
+    # 2. 通过新浪概念 / 地域板块快速构建央企 / 国企 / 北京板块集合
+    concept_index = pmd.fetch_sina_concept_index()
+    area_index = pmd.fetch_sina_area_index()
 
-    local_soe_codes = set()
-    for name in ["国企改革", "地方国企改革", "深圳国企改革", "上海国企改革", "北京国企改革"]:
-        local_soe_codes |= fetch_board_codes(ak, name, "concept")
-
-    beijing_codes = set()
-    for name in ["北京板块", "京津冀"]:
-        beijing_codes |= fetch_board_codes(ak, name, "concept")
+    central_codes = fetch_matching_sector_codes(concept_index, {"央企", "中字头"})
+    local_soe_codes = fetch_matching_sector_codes(concept_index, {"国企改革", "地方国企", "国资"})
+    beijing_codes = fetch_matching_sector_codes(area_index, {"北京"})
 
     # 3. 合成并分级（已手工校准的条目优先保留）
     merged: Dict[str, dict] = dict(existing)
