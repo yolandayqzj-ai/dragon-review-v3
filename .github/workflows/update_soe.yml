@@ -1,0 +1,34 @@
+name: Quarterly SOE 5-Tier Registry Sync
+
+on:
+  schedule:
+    # 每季度首月 2 日北京时间 09:00 (UTC 01:00) 更新一次央国企 5 档底表
+    - cron: '0 1 2 1,4,7,10 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-soe-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - run: python scripts/build_soe_registry.py
+      - name: 提交央国企底表更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/soe_registry.csv
+          if git diff --staged --quiet; then
+            echo "央国企底表无变更。"
+          else
+            git commit -m "chore(soe): 季度同步全市场央国企5档底表"
+            git push
+          fi

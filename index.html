@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>游资龙头复盘终端 · V3全自动云端版</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-card: #141923;
+    --bg-card-2: #1a2130;
+    --border: #263044;
+    --text: #e6edf7;
+    --muted: #8b99b3;
+    --red: #ff4d5a;      /* A股红涨 */
+    --red-soft: rgba(255, 77, 90, 0.14);
+    --green: #16c784;    /* A股绿跌 */
+    --green-soft: rgba(22, 199, 132, 0.14);
+    --gold: #f5b942;     /* 央企/高亮 */
+    --gold-soft: rgba(245, 185, 66, 0.15);
+    --blue: #4da3ff;     /* 机构/科技 */
+    --blue-soft: rgba(77, 163, 255, 0.14);
+    --purple: #a78bfa;
+    --warn: #ff9f43;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: #06080c; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  .app {
+    max-width: 500px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: 78px; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.65);
+  }
+  /* 顶部栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 14, 20, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 10px 12px 8px;
+  }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+  .brand-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    background: linear-gradient(135deg, #ff4d5a, #f5b942); color: #0b0e14;
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .btn-xs {
+    background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 8px; font-size: 11px; cursor: pointer; font-weight: 600;
+  }
+  .btn-xs:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff4d5a, #e03744); color: #fff; border: none;
+    border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sync-bar {
+    margin-top: 7px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); gap: 8px;
+  }
+  .sync-pill { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .dot.offline { background: var(--gold); }
+  .date-select {
+    background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 3px 6px; font-size: 11px; outline: none;
+  }
+
+  /* 内容区与卡片 */
+  .page { display: none; padding: 12px; animation: fadeIn 0.18s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+  /* 指数四宫格 */
+  .idx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .idx-box {
+    background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+  }
+  .idx-name { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .idx-val { font-size: 17px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .up { color: var(--red); }
+  .down { color: var(--green); }
+  .flat { color: var(--muted); }
+
+  /* 温度计与仓位红线 */
+  .temp-wrap { display: flex; align-items: center; gap: 12px; }
+  .temp-meta { flex: 1; }
+  .regime-tag {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: var(--gold-soft); color: var(--gold); margin-bottom: 5px;
+  }
+  .cap-text { font-size: 12px; color: var(--text); font-weight: 600; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .stat-cell {
+    background: var(--bg-card-2); border-radius: 8px; padding: 7px 4px; text-align: center;
+  }
+  .stat-cell .k { font-size: 10px; color: var(--muted); }
+  .stat-cell .v { font-size: 13px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* 央国企风口卡 */
+  .soe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .soe-tile {
+    background: linear-gradient(135deg, rgba(245,185,66,0.12), rgba(26,33,48,0.9));
+    border: 1px solid rgba(245,185,66,0.32); border-radius: 10px; padding: 10px; cursor: pointer;
+  }
+  .soe-tile .num { font-size: 20px; font-weight: 800; color: var(--gold); }
+
+  /* 龙虎榜雷达 */
+  .radar-item {
+    padding: 8px 10px; border-radius: 9px; margin-bottom: 6px; font-size: 12px;
+    border: 1px solid var(--border); background: var(--bg-card-2);
+  }
+  .radar-item.bull { border-left: 3px solid var(--red); }
+  .radar-item.warn { border-left: 3px solid var(--green); }
+
+  /* 容量进度条与筛选 */
+  .cap-bar-wrap { margin-bottom: 10px; }
+  .cap-bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .cap-track { height: 7px; border-radius: 99px; background: #202838; overflow: hidden; }
+  .cap-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--red)); transition: width 0.25s; }
+
+  .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    background: var(--bg-card-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+  }
+  .chip.active { background: var(--red-soft); color: var(--red); border-color: rgba(255,77,90,0.5); }
+
+  /* 选股卡片 */
+  .stock-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; margin-bottom: 10px; position: relative;
+  }
+  .stock-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .rank-badge {
+    width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--bg-card-2); color: var(--gold); border: 1px solid rgba(245,185,66,0.35); margin-right: 6px;
+  }
+  .st-name { font-size: 15px; font-weight: 800; }
+  .st-code { font-size: 11px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .score-box { text-align: right; }
+  .score-val { font-size: 18px; font-weight: 900; color: var(--gold); line-height: 1.1; }
+  .score-sub { font-size: 10px; color: var(--muted); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .tag {
+    font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 600;
+    background: var(--bg-card-2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .tag.soe-bj { background: var(--gold-soft); color: var(--gold); border-color: rgba(245,185,66,0.45); }
+  .tag.soe-other { background: rgba(245,185,66,0.08); color: #e2c275; border-color: rgba(245,185,66,0.25); }
+  .tag.t1 { background: var(--red-soft); color: var(--red); border-color: rgba(255,77,90,0.45); }
+  .tag.t2 { background: var(--blue-soft); color: var(--blue); border-color: rgba(77,163,255,0.4); }
+  .tag.t3 { background: rgba(255,159,67,0.16); color: var(--warn); border-color: rgba(255,159,67,0.4); }
+  .tag.safe { background: var(--green-soft); color: var(--green); border-color: rgba(22,199,132,0.35); }
+
+  /* 三段堆叠得分条 */
+  .stack-bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: #1e2636; margin: 6px 0 8px; }
+  .sb-base { background: var(--blue); }
+  .sb-soe { background: var(--gold); }
+  .sb-lhb { background: var(--red); }
+  .sb-extra { background: var(--green); }
+
+  .metrics-line {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+    background: var(--bg-card-2); padding: 6px 8px; border-radius: 8px; margin-bottom: 8px;
+  }
+  .plan-box {
+    font-size: 12px; color: #cfd9ea; background: #101520; border-radius: 8px;
+    padding: 8px 10px; border-left: 3px solid var(--blue); margin-top: 6px;
+  }
+  .card-foot {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 9px; gap: 6px;
+  }
+  .status-pill {
+    font-size: 11px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--bg-card-2); color: var(--text); cursor: pointer; font-weight: 600;
+  }
+  .status-pill.focus { background: var(--red-soft); color: var(--red); border-color: rgba(255,77,90,0.4); }
+  .status-pill.in { background: var(--gold-soft); color: var(--gold); border-color: rgba(245,185,66,0.4); }
+  .status-pill.done { background: var(--green-soft); color: var(--green); border-color: rgba(22,199,132,0.4); }
+
+  /* 表格 */
+  table.mini { width: 100%; border-collapse: collapse; font-size: 11px; }
+  table.mini th, table.mini td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+
+  /* 表单与计算器 */
+  .field { margin-bottom: 8px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .input, select.input, textarea.input {
+    width: 100%; background: var(--bg-card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px;
+    background: var(--bg-card-2); border-radius: 9px; margin-bottom: 6px; cursor: pointer;
+  }
+  .check-item input { margin-top: 3px; accent-color: var(--red); }
+  .check-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+  /* 底部导航 */
+  .tabbar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 500px; z-index: 50;
+    background: rgba(15, 19, 28, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--muted); font-size: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 2px;
+  }
+  .tab-btn svg { width: 20px; height: 20px; }
+  .tab-btn.active { color: var(--red); font-weight: 700; }
+
+  /* 弹窗 Modal */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 90;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+    background: var(--bg-card); border-top: 1px solid var(--border);
+    border-radius: 18px 18px 0 0; padding: 16px;
+  }
+  .toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: #1f293b; color: #fff; border: 1px solid var(--gold);
+    padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    z-index: 120; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .bl-card {
+    background: rgba(255, 77, 90, 0.08); border: 1px solid rgba(255, 77, 90, 0.3);
+    border-radius: 10px; padding: 9px 10px; margin-bottom: 7px;
+  }
+  details.rule-fold {
+    background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; margin-bottom: 8px;
+  }
+  details.rule-fold summary { font-weight: 700; font-size: 12px; cursor: pointer; }
+  .seat-row { display: grid; grid-template-columns: 1.5fr 0.8fr 0.8fr auto; gap: 5px; margin-bottom: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部状态栏 -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span>游资龙头复盘终端</span>
+        <span class="brand-badge">V3 云端自动</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-xs" onclick="refreshFromCloud(true)">↻ 刷新云端</button>
+        <button class="btn-xs" onclick="openModal('syncModal')">JSON同步</button>
+      </div>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-pill">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncText">正在拉取云端最新复盘...</span>
+      </div>
+      <select id="dateSelect" class="date-select" onchange="switchArchiveDate(this.value)"></select>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- TAB 1: 大盘温度 -->
+  <section id="tab-market" class="page active">
+    <div class="card">
+      <div class="card-title">
+        <span>核心指数与盘面底牌</span>
+        <button class="btn-xs" onclick="openMarketEditModal()">✎ 编辑大盘</button>
+      </div>
+      <div id="idxGrid" class="idx-grid"></div>
+      <div class="stat-row" id="marketStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>短线情绪温度计 & 仓位红线</span>
+        <span id="genTime" class="sub"></span>
+      </div>
+      <div class="temp-wrap">
+        <svg width="96" height="96" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#222b3d" stroke-width="10" />
+          <circle id="tempArc" cx="50" cy="50" r="42" fill="none" stroke="#ff4d5a" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="150"
+            transform="rotate(-90 50 50)" />
+          <text id="tempNum" x="50" y="54" text-anchor="middle" fill="#e6edf7" font-size="22" font-weight="800">42°</text>
+          <text x="50" y="70" text-anchor="middle" fill="#8b99b3" font-size="9">情绪温度</text>
+        </svg>
+        <div class="temp-meta">
+          <div id="regimeTag" class="regime-tag">存量缩量博弈期</div>
+          <div id="posCapText" class="cap-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>央国企风口统计卡 <span class="sub">(点击直达对应池筛选)</span></span>
+      </div>
+      <div id="soeStatsGrid" class="soe-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>龙虎榜雷达：真合力锁仓 vs 量化倒T/派发</span>
+      </div>
+      <div id="lhbRadarBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>宏观催化与交易日历排雷</span></div>
+      <ul id="macroNotes" style="margin:0;padding-left:16px;font-size:12px;color:#cfd9ea;"></ul>
+    </div>
+  </section>
+
+  <!-- TAB 2: 一进二打板池 -->
+  <section id="tab-poolA" class="page">
+    <div class="cap-bar-wrap">
+      <div class="cap-bar-top">
+        <div>
+          <strong>一进二打板选股池</strong>
+          <span id="poolACount" class="sub" style="margin-left:6px;">0/8 支</span>
+        </div>
+        <button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="openAddModal('A')">+ 新增标的</button>
+      </div>
+      <div class="cap-track"><div id="poolABar" class="cap-fill" style="width:0%"></div></div>
+    </div>
+    <div class="chips" id="poolAFilters">
+      <button class="chip active" data-f="all" onclick="setFilter('A','all',this)">全部</button>
+      <button class="chip" data-f="bj_soe" onclick="setFilter('A','bj_soe',this)">北京/京属央企</button>
+      <button class="chip" data-f="soe" onclick="setFilter('A','soe',this)">全部央国企</button>
+      <button class="chip" data-f="T1" onclick="setFilter('A','T1',this)">T1 真合力</button>
+      <button class="chip" data-f="T2" onclick="setFilter('A','T2',this)">T2 强引导</button>
+      <button class="chip" data-f="20cm" onclick="setFilter('A','20cm',this)">20cm弹性</button>
+    </div>
+    <div id="poolAList"></div>
+  </section>
+
+  <!-- TAB 3: 趋势潜伏池 -->
+  <section id="tab-poolB" class="page">
+    <div class="cap-bar-wrap">
+      <div class="cap-bar-top">
+        <div>
+          <strong>趋势潜伏选股池</strong>
+          <span id="poolBCount" class="sub" style="margin-left:6px;">0/8 支</span>
+        </div>
+        <button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="openAddModal('B')">+ 新增标的</button>
+      </div>
+      <div class="cap-track"><div id="poolBBar" class="cap-fill" style="width:0%"></div></div>
+    </div>
+    <div class="chips" id="poolBFilters">
+      <button class="chip active" data-f="all" onclick="setFilter('B','all',this)">全部</button>
+      <button class="chip" data-f="bj_soe" onclick="setFilter('B','bj_soe',this)">北京/京属央企</button>
+      <button class="chip" data-f="soe" onclick="setFilter('B','soe',this)">全部央国企</button>
+      <button class="chip" data-f="buyback" onclick="setFilter('B','buyback',this)">真注销回购</button>
+      <button class="chip" data-f="a50" onclick="setFilter('B','a50',this)">A50/长线托底</button>
+      <button class="chip" data-f="sesame" onclick="setFilter('B','sesame',this)">芝麻点≤30%</button>
+    </div>
+    <div id="poolBList"></div>
+  </section>
+
+  <!-- TAB 4: 排雷与战法 -->
+  <section id="tab-veto" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>今日一票否决硬黑名单 (Veto)</span>
+        <span class="sub">央企光环不可豁免</span>
+      </div>
+      <div id="blacklistBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>央国企 5 档量化加分体系</span></div>
+      <table class="mini">
+        <thead><tr><th>档位</th><th>识别穿透标准</th><th>加分</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--gold)">北京央企</strong></td><td>国资委/中央部委直属且总部/核心平台在京</td><td><strong>+2.0</strong></td></tr>
+          <tr><td><strong style="color:var(--gold)">京属央企</strong></td><td>归属在京央企集团体系二/三级平台</td><td><strong>+1.5</strong></td></tr>
+          <tr><td>非京央企</td><td>总部位于京外的中央直属央企平台</td><td><strong>+1.0</strong></td></tr>
+          <tr><td>地方国企</td><td>省/市国资委实控（真注销/区域主线加权）</td><td><strong>+0.5</strong></td></tr>
+          <tr><td>民企/无实控</td><td>仅凭硬逻辑或20cm游资机构共振入选</td><td>+0.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>龙虎榜 T1–T4 席位穿透标准</span></div>
+      <table class="mini">
+        <thead><tr><th>评级</th><th>程序识别规则</th><th>分值</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t1">T1 真合力</span></td><td>一线游资 + (机构或北向) 同步大额净买锁仓</td><td><strong>+2.0</strong></td></tr>
+          <tr><td><span class="tag t2">T2 强引导</span></td><td>知名一线游资或机构/北向单边大额净买</td><td><strong>+1.2~1.5</strong></td></tr>
+          <tr><td><span class="tag t3">T3 倒T预警</span></td><td>同席位对称度 min/max ≥ 70% 或拉萨系接盘</td><td><strong>-1.0</strong></td></tr>
+          <tr><td><span class="tag" style="color:var(--red)">T4 否决</span></td><td>机构 + 北向合计净流出 ≥ 5000 万</td><td><strong>-2.0 拦截</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="rule-fold">
+      <summary>▸ 2026 反量化融合四步 SOP 速查</summary>
+      <div style="font-size:12px;color:#cfd9ea;margin-top:8px;">
+        <p>1. <strong>量能定仓位</strong>：1.3万亿存量市锁死 2-3 成试错，不信普涨只做主线前排。</p>
+        <p>2. <strong>买分歧不追一致</strong>：盯 9:20-9:25 不可撤单竞价，板块集体高开 ≥5% 严防量化兑现砸盘。</p>
+        <p>3. <strong>相对缩量芝麻点</strong>：趋势潜伏看近 3 日均量 ≤ 近 20 日峰值 30%，且回踩 20/30 日线不破年线。</p>
+        <p>4. <strong>三不再铁血止盈</strong>：不再新高、不再竞价高开、不再量价同增，触发 1 条减 1/3，3 条全中无条件清仓。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 5: SOP 与测算器 -->
+  <section id="tab-tools" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>每日盘前/盘后 SOP 打卡</span>
+        <button class="btn-xs" onclick="resetChecklist()">重置</button>
+      </div>
+      <div id="sopChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>V3 龙虎榜席位真伪穿透计算器</span>
+        <button class="btn-xs" onclick="calcLhb()">计算评级</button>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-xs" onclick="addPresetSeat('机构专用', 4500, 200)">+机构净买</button>
+        <button class="btn-xs" onclick="addPresetSeat('深股通专用', 1800, 300)">+北向净买</button>
+        <button class="btn-xs" onclick="addPresetSeat('章盟主(上海江苏路)', 2600, 0)">+一线游资</button>
+        <button class="btn-xs" onclick="addPresetSeat('国信浙江互联网', 9500, 8800)">+量化倒T</button>
+        <button class="btn-xs" onclick="addPresetSeat('机构专用', 500, 6800)">+机构派发</button>
+      </div>
+      <div id="lhbSeatRows"></div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn-xs" onclick="addPresetSeat('', 0, 0)">+ 空席位</button>
+        <button class="btn-xs" onclick="clearSeats()">清空</button>
+      </div>
+      <div id="lhbCalcResult" class="plan-box" style="margin-top:8px;">点击上方快捷席位或填入买卖金额（万元）自动识别 T1–T4 评级与倒T对称度。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>反量化真封单 & 风险测算</span></div>
+      <div class="row2">
+        <div class="field"><label>收盘封单金额 (万元)</label><input id="cSeal" class="input" type="number" value="12000" oninput="calcSeal()" /></div>
+        <div class="field"><label>全天总成交额 (万元)</label><input id="cAmt" class="input" type="number" value="40000" oninput="calcSeal()" /></div>
+      </div>
+      <div class="field"><label>自由流通市值 (万元)</label><input id="cFloat" class="input" type="number" value="320000" oninput="calcSeal()" /></div>
+      <div id="sealResult" class="plan-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>当日复盘手记 (按日期自动保存)</span>
+        <button class="btn-xs" onclick="copyWechatReport()">复制微信复盘</button>
+      </div>
+      <textarea id="dailyNotes" class="input" rows="4" placeholder="记录今日龙头情绪、明日9:20-9:25竞价重点观察、个人持仓防守位..." oninput="saveUserLocal()"></textarea>
+    </div>
+  </section>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab-btn active" onclick="switchTab('market', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+      <span>大盘温度</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('poolA', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>一进二池</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('poolB', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>趋势潜伏</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('veto', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>排雷战法</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tools', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+      <span>SOP测算</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 新增标的 Modal -->
+<div id="addModal" class="modal-mask" onclick="if(event.target===this)closeModal('addModal')">
+  <div class="modal">
+    <div class="card-title">
+      <span id="addModalTitle">新增选股标的 (上限8支自动淘汰末位)</span>
+      <button class="btn-xs" onclick="closeModal('addModal')">关闭</button>
+    </div>
+    <input type="hidden" id="addPoolType" value="A" />
+    <div class="row2">
+      <div class="field"><label>股票名称</label><input id="fName" class="input" placeholder="如：中国卫星" /></div>
+      <div class="field"><label>代码</label><input id="fCode" class="input" placeholder="600118" /></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>主线板块</label><input id="fSector" class="input" placeholder="如：商业航天/核电" /></div>
+      <div class="field"><label>央国企 5 档加分</label>
+        <select id="fSoe" class="input">
+          <option value="北京央企">北京央企 (+2.0)</option>
+          <option value="京属央企">京属央企 (+1.5)</option>
+          <option value="非京央企">非京央企 (+1.0)</option>
+          <option value="地方国企">地方国企 (+0.5)</option>
+          <option value="民企/无实控人">民企/无实控人 (+0.0)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>战法基础分 (0-10)</label><input id="fBaseScore" class="input" type="number" step="0.1" value="8.5" /></div>
+      <div class="field" id="fLhbWrap"><label>龙虎榜评级 (T4自动拦截)</label>
+        <select id="fLhb" class="input">
+          <option value="T1">T1 真合力锁仓 (+2.0)</option>
+          <option value="T2">T2 强单边引导 (+1.2)</option>
+          <option value="NONE" selected>未登榜 (+0.0)</option>
+          <option value="T3">T3 量化倒T预警 (-1.0)</option>
+          <option value="T4">T4 机构北向派发 (-2.0 拦截)</option>
+        </select>
+      </div>
+      <div class="field" id="fExtraWrap" style="display:none;"><label>安全垫加分</label>
+        <select id="fExtra" class="input">
+          <option value="1.5">真注销+A50托底 (+1.5)</option>
+          <option value="1.0">100%真注销回购 (+1.0)</option>
+          <option value="0.5">A50/长线资本托底 (+0.5)</option>
+          <option value="0" selected>无额外加分 (+0.0)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>核心催化逻辑</label><input id="fCat" class="input" placeholder="五步法硬催化/量价特征..." /></div>
+    <div class="field"><label>次日操作与防守剧本</label><textarea id="fPlan" class="input" rows="2" placeholder="竞价观察区间、均线买点、止损位..."></textarea></div>
+    <button class="btn-primary" style="width:100%;" onclick="submitNewStock()">确认加入选股池</button>
+  </div>
+</div>
+
+<!-- 大盘手改 Modal -->
+<div id="marketEditModal" class="modal-mask" onclick="if(event.target===this)closeModal('marketEditModal')">
+  <div class="modal">
+    <div class="card-title"><span>手动微调大盘面板</span><button class="btn-xs" onclick="closeModal('marketEditModal')">关闭</button></div>
+    <div class="row2">
+      <div class="field"><label>两市成交额 (亿元)</label><input id="mAmt" class="input" type="number" /></div>
+      <div class="field"><label>情绪温度 (0-100)</label><input id="mTemp" class="input" type="number" /></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>上涨家数</label><input id="mUp" class="input" type="number" /></div>
+      <div class="field"><label>下跌家数</label><input id="mDown" class="input" type="number" /></div>
+    </div>
+    <div class="field"><label>仓位红线说明</label><input id="mCap" class="input" /></div>
+    <div class="field"><label>宏观催化备注（每行一条）</label><textarea id="mNotes" class="input" rows="3"></textarea></div>
+    <button class="btn-primary" style="width:100%;" onclick="saveMarketEdit()">保存大盘修正</button>
+  </div>
+</div>
+
+<!-- JSON 同步 Modal -->
+<div id="syncModal" class="modal-mask" onclick="if(event.target===this)closeModal('syncModal')">
+  <div class="modal">
+    <div class="card-title"><span>JSON 数据同步 / 微信文本导出</span><button class="btn-xs" onclick="closeModal('syncModal')">关闭</button></div>
+    <p class="sub" style="margin-top:0;">已启用 GitHub Pages 自动拉取模式（每次打开自动读取 ./data/daily_data.json）。也可在此粘贴自定义 JSON 临时覆盖或导出备份。</p>
+    <textarea id="jsonArea" class="input" rows="8" style="font-family:monospace;font-size:11px;"></textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+      <button class="btn-primary" onclick="importJsonData()">覆盖导入 (限8支)</button>
+      <button class="btn-xs" style="padding:8px;" onclick="copyJsonExport()">复制当前 JSON</button>
+    </div>
+    <button class="btn-xs" style="width:100%;margin-top:8px;padding:9px;" onclick="copyWechatReport()">一键复制微信纯文本复盘报告</button>
+  </div>
+</div>
+
+<script>
+const SOE_BONUS = { '北京央企': 2.0, '京属央企': 1.5, '非京央企': 1.0, '地方国企': 0.5, '民企/无实控人': 0.0 };
+const LHB_SCORE = { 'T1': 2.0, 'T2': 1.2, 'NONE': 0.0, 'T3': -1.0, 'T4': -2.0 };
+const STATUS_CYCLE = ['待观察', '重点盯', '已上车', '已止盈'];
+const SOP_ITEMS = [
+  '15:30 核对两市成交额与封板率，锁定明日总仓位红线（缩量市 ≤3 成）',
+  '18:30 核对龙虎榜 T1–T4 穿透结果，排查量化等额倒T与机构北向派发',
+  '19:30 复核交易所异动/高PE警示/澄清辟谣公告与 1 元面值退市黑名单',
+  '次日 09:00 核对隔夜美股/费城半导体、LPR/央行与周末突发消息真伪',
+  '次日 09:20–09:25 盯不可撤单竞价：平开~+3.5%承接优，高开≥5%防量化砸盘不追',
+  '盘中严守防守线：打板破 5 日线/30分钟三死叉撤退，趋势新高按「三不再」分批锁盈'
+];
+
+// 内置离线兜底快照（当直接 file:// 本地打开时使用）
+const FALLBACK_DATA = {
+  "version": "V3-AUTO",
+  "trade_date": "2026-12-18",
+  "generated_at": "2026-12-18 18:32:00 CST",
+  "source": "GitHub Actions · AkShare 自动跑盘 (示范快照)",
+  "market": {
+    "indices": [
+      {
+        "name": "上证指数",
+        "code": "000001",
+        "close": 3619.74,
+        "pct_chg": 0.1
+      },
+      {
+        "name": "深证成指",
+        "code": "399001",
+        "close": 10722.55,
+        "pct_chg": -0.84
+      },
+      {
+        "name": "创业板指",
+        "code": "399006",
+        "close": 2338.39,
+        "pct_chg": -1.19
+      },
+      {
+        "name": "科创50",
+        "code": "000688",
+        "close": 1353.94,
+        "pct_chg": 0.28
+      }
+    ],
+    "total_amount_yi": 13500,
+    "up_count": 1631,
+    "down_count": 3725,
+    "zt_count": 50,
+    "dt_count": 22,
+    "broken_count": 20,
+    "seal_rate": 71.4,
+    "max_boards": 3,
+    "temperature": 42,
+    "regime": "存量缩量博弈期",
+    "position_cap": "严控 2—3 成试错，只买分歧承接、不追高开一致",
+    "macro_notes": [
+      "两市成交 1.35 万亿存量博弈，缩量高开诱多易被量化兑现，严禁追高一致",
+      "富时中国 A50 调仓生效：新纳入高股息央国企（中国广核/华能水电/万华化学），剔除8只前期科技权重",
+      "十三部门印发《核技术应用产业发展指导意见》+ 气象台寒潮四预警 + 海南封关一周年免签实锤"
+    ]
+  },
+  "soe_stats": {
+    "pool_1to2_soe_count": 5,
+    "pool_1to2_bj_central": 2,
+    "pool_lurk_soe_count": 6,
+    "pool_lurk_bj_central": 3
+  },
+  "lhb_radar": {
+    "bull_lock": [
+      {
+        "code": "300086",
+        "name": "康芝药业",
+        "tier": "T1",
+        "tag": "机构+5845万 & 章盟主+2457万 真合力锁仓"
+      },
+      {
+        "code": "603360",
+        "name": "百傲化学",
+        "tier": "T1",
+        "tag": "北向沪股通+1144万 & 游资低换手锁仓"
+      },
+      {
+        "code": "002642",
+        "name": "荣联科技",
+        "tier": "T2",
+        "tag": "机构单边净买+5743万背书"
+      }
+    ],
+    "warn_trap": [
+      {
+        "code": "002268",
+        "name": "电科网安",
+        "tag": "T4机构+北向合计净卖出2.47亿（放量长上影派发）"
+      },
+      {
+        "code": "002086",
+        "name": "东方海洋",
+        "tag": "T3国信浙江互联网等额倒T + 39.8%高位死亡换手破位"
+      },
+      {
+        "code": "002583",
+        "name": "海能达",
+        "tag": "3日榜机构净卖2333万，借连板情绪兑现"
+      }
+    ]
+  },
+  "pool_1to2": [
+    {
+      "rank": 1,
+      "code": "300086",
+      "name": "康芝药业",
+      "sector": "海南自贸港",
+      "board_type": "双创20cm",
+      "close": 4.62,
+      "pct_chg": 20.0,
+      "turnover": 20.36,
+      "first_seal_time": "09:56:12",
+      "seal_amount_wan": 9850,
+      "seal_to_amount": 28.4,
+      "seal_to_float": 4.73,
+      "sector_zt_count": 9,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/20cm小盘弹性先锋",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T1",
+      "lhb_score": 2.0,
+      "lhb_tag": "T1真合力锁仓(机构+5845万 & 章盟主+2457万)",
+      "seat_highlights": [
+        "机构+5845万",
+        "章盟主+2457万"
+      ],
+      "strategy_score": 9.3,
+      "total_score": 11.3,
+      "ma5": 4.15,
+      "catalyst": "海南封关一周年+新增20国免签；20.8亿极小盘，唯一获机构+一线游资双锁仓的20cm先锋。",
+      "plan": "9:20-9:25盯平开~+4%良性承接，看海马汽车稳住板块情绪；盘中急杀回踩分时均价线转强试错，跌破5日线(4.15)无条件止损。",
+      "status": "重点盯"
+    },
+    {
+      "rank": 2,
+      "code": "002017",
+      "name": "东信和平",
+      "sector": "电科系/AI网安",
+      "board_type": "主板10%",
+      "close": 18.46,
+      "pct_chg": 10.01,
+      "turnover": 15.58,
+      "first_seal_time": "10:18:05",
+      "seal_amount_wan": 14200,
+      "seal_to_amount": 9.1,
+      "seal_to_float": 1.33,
+      "sector_zt_count": 5,
+      "soe_tier": "京属央企",
+      "controller": "国务院国资委/中国电科",
+      "soe_bonus": 1.5,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(以盘口量价良性验伪)",
+      "seat_highlights": [
+        "电科系高低切活口"
+      ],
+      "strategy_score": 8.6,
+      "total_score": 10.1,
+      "ma5": 16.92,
+      "catalyst": "周末美股Anthropic破2万亿+网安普涨超5%预期差；避开高位电科网安与高PE电科芯片，无异动监管压制。",
+      "plan": "盯电科系高低切节奏；平开~+3.5%放量承接优，忌缩量硬顶遭量化砸盘，防守5日线(16.92)。",
+      "status": "待观察"
+    },
+    {
+      "rank": 3,
+      "code": "603360",
+      "name": "百傲化学",
+      "sector": "自主半导体材料",
+      "board_type": "主板10%",
+      "close": 24.85,
+      "pct_chg": 10.0,
+      "turnover": 3.89,
+      "first_seal_time": "10:09:40",
+      "seal_amount_wan": 11500,
+      "seal_to_amount": 36.1,
+      "seal_to_float": 3.12,
+      "sector_zt_count": 8,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/高度锁仓筹码",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T1",
+      "lhb_score": 1.8,
+      "lhb_tag": "T1真合力锁仓(北向沪股通+1144万 & 游资锁仓)",
+      "seat_highlights": [
+        "北向+1144万",
+        "换手仅3.89%"
+      ],
+      "strategy_score": 8.2,
+      "total_score": 10.0,
+      "ma5": 22.8,
+      "catalyst": "科技大票普跌日逆势低换手封板，不在A50剔除名单且非纯存储，享受自主设备材料修复预期差。",
+      "plan": "若早盘受存储链拖累出现分歧低开/平开，放量站稳分时均价线具备穿越潜力，防守5日线(22.80)。",
+      "status": "重点盯"
+    },
+    {
+      "rank": 4,
+      "code": "000888",
+      "name": "峨眉山A",
+      "sector": "跨年文旅",
+      "board_type": "主板10%",
+      "close": 14.28,
+      "pct_chg": 10.02,
+      "turnover": 9.42,
+      "first_seal_time": "09:48:33",
+      "seal_amount_wan": 23500,
+      "seal_to_amount": 41.2,
+      "seal_to_float": 3.15,
+      "sector_zt_count": 5,
+      "soe_tier": "地方国企",
+      "controller": "乐山市国资委",
+      "soe_bonus": 0.5,
+      "lhb_tier": "T2",
+      "lhb_score": 0.8,
+      "lhb_tag": "T2强封单引导(收盘封单2.35亿全市场前三)",
+      "seat_highlights": [
+        "封单2.35亿",
+        "封成比41.2%"
+      ],
+      "strategy_score": 8.5,
+      "total_score": 9.8,
+      "ma5": 13.1,
+      "catalyst": "2027元旦火车票开售+跨年烟花搜索大增376%，筹码远比换手31%的西安饮食干净，最顺手承接海南溢出消费量能。",
+      "plan": "看弱转强+1%~+3.5%换手晋级2板，同步看凯撒旅业/海汽集团梯队联动，破5日线(13.10)撤退。",
+      "status": "待观察"
+    },
+    {
+      "rank": 5,
+      "code": "002642",
+      "name": "荣联科技",
+      "sector": "AI应用/算力服务",
+      "board_type": "主板10%",
+      "close": 9.68,
+      "pct_chg": 10.0,
+      "turnover": 14.2,
+      "first_seal_time": "10:32:18",
+      "seal_amount_wan": 8600,
+      "seal_to_amount": 18.7,
+      "seal_to_float": 1.65,
+      "sector_zt_count": 5,
+      "soe_tier": "地方国企",
+      "controller": "济宁高新区国资",
+      "soe_bonus": 0.5,
+      "lhb_tier": "T2",
+      "lhb_score": 1.4,
+      "lhb_tag": "T2机构真金白银净买背书(机构+5743万)",
+      "seat_highlights": [
+        "机构+5743万"
+      ],
+      "strategy_score": 7.8,
+      "total_score": 9.7,
+      "ma5": 8.85,
+      "catalyst": "AI智能体/企业级算力服务映射，龙虎榜获机构大额净买入5743万，筹码质量优于纯游资偷袭板。",
+      "plan": "盯早盘高开分歧回踩分时均线承接，不追超过+5%缩量一致，防守5日线(8.85)。",
+      "status": "待观察"
+    },
+    {
+      "rank": 6,
+      "code": "600396",
+      "name": "华电辽能",
+      "sector": "寒潮电力防御",
+      "board_type": "主板10%",
+      "close": 3.85,
+      "pct_chg": 10.0,
+      "turnover": 7.85,
+      "first_seal_time": "10:41:20",
+      "seal_amount_wan": 9200,
+      "seal_to_amount": 26.5,
+      "seal_to_float": 1.62,
+      "sector_zt_count": 4,
+      "soe_tier": "京属央企",
+      "controller": "国务院国资委/中国华电集团",
+      "soe_bonus": 1.5,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(低位首板封成比26.5%)",
+      "seat_highlights": [
+        "京属华电系",
+        "低位补涨"
+      ],
+      "strategy_score": 7.8,
+      "total_score": 9.3,
+      "ma5": 3.52,
+      "catalyst": "气象台大风/冰冻/低温/暴雪四预警+冬季用电负荷创14.64亿千瓦新高，位置远低于高热区的大连热电。",
+      "plan": "属大盘科技分化时的防御跷跷板，平开~+3%回踩承接可试错，防守5日线(3.52)。",
+      "status": "待观察"
+    },
+    {
+      "rank": 7,
+      "code": "002255",
+      "name": "海陆重工",
+      "sector": "核电设备/核聚变",
+      "board_type": "主板10%",
+      "close": 7.92,
+      "pct_chg": 10.0,
+      "turnover": 11.4,
+      "first_seal_time": "11:05:10",
+      "seal_amount_wan": 8400,
+      "seal_to_amount": 21.0,
+      "seal_to_float": 1.55,
+      "sector_zt_count": 4,
+      "soe_tier": "民企/无实控人",
+      "controller": "核聚变核心设备商",
+      "soe_bonus": 0.0,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(无异动监管包袱)",
+      "seat_highlights": [
+        "低位首板",
+        "无异动压制"
+      ],
+      "strategy_score": 8.4,
+      "total_score": 8.4,
+      "ma5": 7.25,
+      "catalyst": "十三部门核技术政策+1月合肥核聚变大会预期；位置显著低于已发异动的中广核技，承接核电外溢资金。",
+      "plan": "观察中广核技分歧时能否接棒成为主板低位活口，不追高开一致，防守5日线(7.25)。",
+      "status": "待观察"
+    },
+    {
+      "rank": 8,
+      "code": "002163",
+      "name": "海南发展",
+      "sector": "海南自贸港",
+      "board_type": "主板10%",
+      "close": 11.18,
+      "pct_chg": 10.04,
+      "turnover": 12.6,
+      "first_seal_time": "10:12:45",
+      "seal_amount_wan": 10800,
+      "seal_to_amount": 22.4,
+      "seal_to_float": 1.25,
+      "sector_zt_count": 9,
+      "soe_tier": "地方国企",
+      "controller": "海南省国资委",
+      "soe_bonus": 0.5,
+      "lhb_tier": "NONE",
+      "lhb_score": 0.0,
+      "lhb_tag": "未登榜(海南省国资核心平台)",
+      "seat_highlights": [
+        "海南国资",
+        "首封10:12"
+      ],
+      "strategy_score": 7.8,
+      "total_score": 8.3,
+      "ma5": 10.22,
+      "catalyst": "海南国资委直属免税/自贸平台，封关一周年免签政策落地直接受益，盘中封单较稳。",
+      "plan": "看海马汽车与康芝药业情绪反馈，只在板块分歧回踩均价线企稳时考虑低吸，破5日线(10.22)撤退。",
+      "status": "待观察"
+    }
+  ],
+  "pool_lurk": [
+    {
+      "rank": 1,
+      "code": "300962",
+      "name": "中金辐照",
+      "sector": "核技术/核电央企",
+      "board_type": "双创20cm",
+      "close": 13.17,
+      "pct_chg": 2.41,
+      "pe_ttm": 19.5,
+      "vol_ratio_pct": 28.0,
+      "ma20": 12.9,
+      "ma30": 12.75,
+      "ma250": 11.8,
+      "three_no_count": 0,
+      "soe_tier": "北京央企",
+      "controller": "国务院国资委/中国黄金集团",
+      "soe_bonus": 2.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "北京央企+2.0",
+        "净利+66.18%",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 9.3,
+      "total_score": 11.3,
+      "catalyst": "33.5亿小盘北京央企，前三季净利+66.18%，8亿定增过审；十三部门核技术政策获官媒点名，盘轻无套牢。",
+      "plan": "9:20-9:25盯平开或+3%以内承接低吸；若被量化缩量顶一字则放弃不追，防守20日线(12.90)与年线(11.80)。",
+      "status": "重点盯"
+    },
+    {
+      "rank": 2,
+      "code": "600100",
+      "name": "同方股份",
+      "sector": "核技术/核电央企",
+      "board_type": "主板10%",
+      "close": 8.42,
+      "pct_chg": 1.08,
+      "pe_ttm": 32.0,
+      "vol_ratio_pct": 26.5,
+      "ma20": 8.3,
+      "ma30": 8.18,
+      "ma250": 7.6,
+      "three_no_count": 0,
+      "soe_tier": "北京央企",
+      "controller": "国务院国资委/中核集团",
+      "soe_bonus": 2.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "北京央企+2.0",
+        "核技术+AI双映射",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 9.1,
+      "total_score": 11.1,
+      "catalyst": "中核集团旗下北京央企，同时卡位核技术应用与AI应用双主线，2+3结构健康且无连板异动压制。",
+      "plan": "回踩20/30日线(8.30/8.18)或分时均价线低吸潜伏，不追直线脉冲阳线，防守年线(7.60)。",
+      "status": "重点盯"
+    },
+    {
+      "rank": 3,
+      "code": "600309",
+      "name": "万华化学",
+      "sector": "真注销回购中军",
+      "board_type": "主板10%",
+      "close": 76.5,
+      "pct_chg": 0.65,
+      "pe_ttm": 15.8,
+      "vol_ratio_pct": 29.0,
+      "ma20": 75.8,
+      "ma30": 74.9,
+      "ma250": 72.1,
+      "three_no_count": 0,
+      "soe_tier": "地方国企",
+      "controller": "烟台市国资委",
+      "soe_bonus": 0.5,
+      "extra_bonus": 1.5,
+      "has_cancel_buyback": true,
+      "in_a50": true,
+      "safety_tags": [
+        "100%真注销回购",
+        "A50新纳入托底",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 8.8,
+      "total_score": 10.8,
+      "catalyst": "推出3-5亿元100%注销减资式回购，叠加富时A50新纳入被动配置托底，属替代应付式回购的硬核底仓。",
+      "plan": "防纳入生效后惯性冲高回落，等缩量回踩20/30日线(75.80/74.90)分批潜伏，年线(72.10)波段防守。",
+      "status": "待观察"
+    },
+    {
+      "rank": 4,
+      "code": "600025",
+      "name": "华能水电",
+      "sector": "防御电力/水电",
+      "board_type": "主板10%",
+      "close": 10.26,
+      "pct_chg": 0.98,
+      "pe_ttm": 21.4,
+      "vol_ratio_pct": 27.2,
+      "ma20": 10.12,
+      "ma30": 10.02,
+      "ma250": 9.45,
+      "three_no_count": 0,
+      "soe_tier": "京属央企",
+      "controller": "国务院国资委/中国华能集团",
+      "soe_bonus": 1.5,
+      "extra_bonus": 0.5,
+      "has_cancel_buyback": false,
+      "in_a50": true,
+      "safety_tags": [
+        "京属央企+1.5",
+        "A50新纳入托底",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 8.6,
+      "total_score": 10.6,
+      "catalyst": "富时A50新纳入+冬季用电负荷新高+全球紧缩下高股息现金流压舱石，站稳250日年线多头结构。",
+      "plan": "走波段低吸路线，回踩20/30日线(10.12/10.02)缩量承接分批配置，不追脉冲阳线。",
+      "status": "待观察"
+    },
+    {
+      "rank": 5,
+      "code": "003816",
+      "name": "中国广核",
+      "sector": "核技术/核电央企",
+      "board_type": "主板10%",
+      "close": 4.18,
+      "pct_chg": 1.21,
+      "pe_ttm": 18.6,
+      "vol_ratio_pct": 28.8,
+      "ma20": 4.1,
+      "ma30": 4.05,
+      "ma250": 3.85,
+      "three_no_count": 0,
+      "soe_tier": "非京央企",
+      "controller": "国务院国资委/中广核集团",
+      "soe_bonus": 1.0,
+      "extra_bonus": 0.5,
+      "has_cancel_buyback": false,
+      "in_a50": true,
+      "safety_tags": [
+        "非京央企+1.0",
+        "A50新纳入托底",
+        "核电中军"
+      ],
+      "strategy_score": 8.6,
+      "total_score": 10.1,
+      "catalyst": "A50新纳入+十三部门核技术政策+核电核准提速三重共振，弱势盘防御与政策兼具的央企中军。",
+      "plan": "回踩20/30日线(4.10/4.05)企稳低吸，防守年线(3.85)，主升段按'三不再'锁盈。",
+      "status": "待观察"
+    },
+    {
+      "rank": 6,
+      "code": "300470",
+      "name": "中密控股",
+      "sector": "真注销回购中军",
+      "board_type": "双创20cm",
+      "close": 38.9,
+      "pct_chg": 0.44,
+      "pe_ttm": 20.5,
+      "vol_ratio_pct": 24.5,
+      "ma20": 38.4,
+      "ma30": 37.9,
+      "ma250": 35.6,
+      "three_no_count": 0,
+      "soe_tier": "地方国企",
+      "controller": "四川省国资委",
+      "soe_bonus": 0.5,
+      "extra_bonus": 1.0,
+      "has_cancel_buyback": true,
+      "in_a50": false,
+      "safety_tags": [
+        "100%真注销回购",
+        "回购占市值3.5%-5%",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 8.5,
+      "total_score": 10.0,
+      "catalyst": "2-3亿元100%注销式回购诚意拉满，叠加核电密封件国产替代与Q3业绩现金流双转正。",
+      "plan": "缩量至20日峰值24.5%，回踩20/30日线(38.40/37.90)分批潜伏，防守年线(35.60)。",
+      "status": "待观察"
+    },
+    {
+      "rank": 7,
+      "code": "688072",
+      "name": "拓荆科技",
+      "sector": "自主半导体设备/材料",
+      "board_type": "双创20cm",
+      "close": 168.4,
+      "pct_chg": -1.35,
+      "pe_ttm": 46.2,
+      "vol_ratio_pct": 27.4,
+      "ma20": 166.2,
+      "ma30": 163.5,
+      "ma250": 148.0,
+      "three_no_count": 1,
+      "soe_tier": "民企/无实控人",
+      "controller": "国产薄膜沉积与混合键合龙头",
+      "soe_bonus": 0.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "非A50剔除",
+        "非纯存储",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 9.1,
+      "total_score": 9.1,
+      "catalyst": "晶圆扩产设备前置+HBM混合键合刚需，避开A50剔除与纯存储原厂，借外盘误杀砸出回踩口。",
+      "plan": "不接9:30头五分钟第一刀，等恐慌宣泄后回踩20/30日线(166.2/163.5)缩量止跌分批潜伏，年线(148.0)防守。",
+      "status": "重点盯"
+    },
+    {
+      "rank": 8,
+      "code": "300604",
+      "name": "长川科技",
+      "sector": "自主半导体设备/材料",
+      "board_type": "双创20cm",
+      "close": 42.15,
+      "pct_chg": -1.12,
+      "pe_ttm": 38.5,
+      "vol_ratio_pct": 29.2,
+      "ma20": 41.6,
+      "ma30": 40.8,
+      "ma250": 36.2,
+      "three_no_count": 1,
+      "soe_tier": "民企/无实控人",
+      "controller": "国产半导体测试机龙头",
+      "soe_bonus": 0.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "非A50剔除",
+        "订单前置",
+        "相对缩量芝麻点"
+      ],
+      "strategy_score": 8.9,
+      "total_score": 8.9,
+      "catalyst": "HBM与先进封装测试机国产替代核心，大周期250日年线上方多头运行，缩量回踩均线支撑。",
+      "plan": "严禁追脉冲大阳，等早盘错杀回踩20/30日线(41.60/40.80)企稳低吸，跌破年线(36.20)清仓。",
+      "status": "待观察"
+    }
+  ],
+  "blacklist": [
+    {
+      "code": "002086",
+      "name": "东方海洋",
+      "tag": "高位死亡换手+倒T",
+      "reason": "连续~40%死亡换手破位大跌(-8.28%)，量化席位等额倒T，三不再全中(3/3)"
+    },
+    {
+      "code": "002268",
+      "name": "电科网安",
+      "tag": "T4机构北向派发",
+      "reason": "高位放量摸板不封留长上影，机构+北向净卖出近2.47亿元"
+    },
+    {
+      "code": "600877",
+      "name": "电科芯片",
+      "tag": "高PE亏损警示",
+      "reason": "滚动市盈率高达1200倍且前三季亏损，虽属央企系仍触发一票否决"
+    },
+    {
+      "code": "000586",
+      "name": "汇源通信",
+      "tag": "公告辟谣伪题材",
+      "reason": "已明确公告无空芯光纤及相关制造产能，三板高危击鼓传花"
+    },
+    {
+      "code": "600606",
+      "name": "绿地控股",
+      "tag": "面值退市红线",
+      "reason": "股价跌破1元面值退市警戒线，地产债压与筹码踩踏未止"
+    },
+    {
+      "code": "603986",
+      "name": "兆易创新",
+      "tag": "历史顶部+A50剔除",
+      "reason": "处于历史高位且遭富时A50剔除，严禁长线幻想接左侧飞刀"
+    }
+  ]
+};
+
+let APP_DATA = JSON.parse(JSON.stringify(FALLBACK_DATA));
+let ARCHIVE_DATES = [FALLBACK_DATA.trade_date];
+let CURRENT_FILTER = { A: 'all', B: 'all' };
+let CALC_SEATS = [
+  { name: '机构专用', buy: 5845, sell: 0 },
+  { name: '章盟主(上海江苏路)', buy: 2457, sell: 0 }
+];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+function localKey(date) { return 'dragon_v3_user_' + (date || APP_DATA.trade_date); }
+
+function applyUserLocalOverlay() {
+  try {
+    const raw = localStorage.getItem(localKey(APP_DATA.trade_date));
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.statusMap) {
+      APP_DATA.pool_1to2.forEach(s => { if (saved.statusMap['A_' + s.code]) s.status = saved.statusMap['A_' + s.code]; });
+      APP_DATA.pool_lurk.forEach(s => { if (saved.statusMap['B_' + s.code]) s.status = saved.statusMap['B_' + s.code]; });
+    }
+    if (saved.customPoolA) APP_DATA.pool_1to2 = saved.customPoolA.slice(0, 8);
+    if (saved.customPoolB) APP_DATA.pool_lurk = saved.customPoolB.slice(0, 8);
+    if (saved.marketPatch) Object.assign(APP_DATA.market, saved.marketPatch);
+    if (typeof saved.notes === 'string') document.getElementById('dailyNotes').value = saved.notes;
+    else document.getElementById('dailyNotes').value = '';
+  } catch (e) {}
+}
+
+function saveUserLocal(extra = {}) {
+  const key = localKey(APP_DATA.trade_date);
+  let cur = {};
+  try { cur = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  const statusMap = {};
+  APP_DATA.pool_1to2.forEach(s => statusMap['A_' + s.code] = s.status || '待观察');
+  APP_DATA.pool_lurk.forEach(s => statusMap['B_' + s.code] = s.status || '待观察');
+  cur.statusMap = statusMap;
+  cur.notes = document.getElementById('dailyNotes').value || '';
+  Object.assign(cur, extra);
+  try { localStorage.setItem(key, JSON.stringify(cur)); } catch (e) {}
+}
+
+async function fetchArchiveIndex() {
+  try {
+    const resp = await fetch('./data/archive/index.json?t=' + Date.now(), { cache: 'no-store' });
+    if (resp.ok) {
+      const idx = await resp.json();
+      if (Array.isArray(idx.dates) && idx.dates.length) ARCHIVE_DATES = idx.dates;
+    }
+  } catch (e) {}
+  renderDateSelect();
+}
+
+function renderDateSelect() {
+  const sel = document.getElementById('dateSelect');
+  const dates = Array.from(new Set([APP_DATA.trade_date, ...ARCHIVE_DATES])).sort().reverse();
+  sel.innerHTML = dates.map(d => `<option value="${d}" ${d === APP_DATA.trade_date ? 'selected' : ''}>${d}</option>`).join('');
+}
+
+async function refreshFromCloud(manual = false) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  try {
+    const resp = await fetch('./data/daily_data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    APP_DATA = data;
+    applyUserLocalOverlay();
+    await fetchArchiveIndex();
+    renderAll();
+    dot.className = 'dot';
+    txt.textContent = `云端已同步 · ${APP_DATA.trade_date}`;
+    if (manual) showToast('已拉取云端最新复盘数据');
+  } catch (e) {
+    applyUserLocalOverlay();
+    renderDateSelect();
+    renderAll();
+    dot.className = 'dot offline';
+    txt.textContent = `本地模式 · ${APP_DATA.trade_date}`;
+    if (manual) showToast('当前为本地离线文件，部署到 GitHub Pages 后即可云端同步');
+  }
+}
+
+async function switchArchiveDate(dateStr) {
+  if (!dateStr) return;
+  try {
+    const resp = await fetch(`./data/archive/${dateStr}.json?t=` + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('not found');
+    APP_DATA = await resp.json();
+    applyUserLocalOverlay();
+    renderAll();
+    document.getElementById('syncText').textContent = `历史存档 · ${dateStr}`;
+    showToast(`已切换到 ${dateStr} 复盘快照`);
+  } catch (e) {
+    showToast(`未找到 ${dateStr} 云端存档`);
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function jumpToPoolFilter(pool, filter) {
+  const tabIdx = pool === 'A' ? 1 : 2;
+  const navBtn = document.querySelectorAll('.tab-btn')[tabIdx];
+  switchTab(pool === 'A' ? 'poolA' : 'poolB', navBtn);
+  const chip = document.querySelector(`#pool${pool}Filters .chip[data-f="${filter}"]`);
+  setFilter(pool, filter, chip);
+}
+
+function setFilter(pool, f, btn) {
+  CURRENT_FILTER[pool] = f;
+  document.querySelectorAll(`#pool${pool}Filters .chip`).forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (pool === 'A') renderPoolA(); else renderPoolB();
+}
+
+function renderAll() {
+  renderMarket();
+  renderPoolA();
+  renderPoolB();
+  renderVeto();
+  renderChecklist();
+  renderSeatRows();
+  calcLhb();
+  calcSeal();
+}
+
+function renderMarket() {
+  const m = APP_DATA.market;
+  document.getElementById('genTime').textContent = APP_DATA.generated_at || '';
+  document.getElementById('idxGrid').innerHTML = (m.indices || []).map(i => {
+    const cls = i.pct_chg > 0 ? 'up' : (i.pct_chg < 0 ? 'down' : 'flat');
+    const sign = i.pct_chg > 0 ? '+' : '';
+    return `<div class="idx-box">
+      <div class="idx-name"><span>${i.name}</span><span>${i.code}</span></div>
+      <div class="idx-val ${cls}">${Number(i.close).toFixed(2)} <span style="font-size:12px;">${sign}${Number(i.pct_chg).toFixed(2)}%</span></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('marketStats').innerHTML = `
+    <div class="stat-cell"><div class="k">两市成交</div><div class="v">${(m.total_amount_yi / 10000).toFixed(2)}万亿</div></div>
+    <div class="stat-cell"><div class="k">涨/跌家数</div><div class="v"><span class="up">${m.up_count}</span>/<span class="down">${m.down_count}</span></div></div>
+    <div class="stat-cell"><div class="k">涨停/封板率</div><div class="v">${m.zt_count} / ${m.seal_rate}%</div></div>
+    <div class="stat-cell"><div class="k">连板高度</div><div class="v" style="color:var(--gold)">${m.max_boards} 板</div></div>
+  `;
+
+  const temp = Math.max(0, Math.min(100, Number(m.temperature || 42)));
+  const circ = 263.9;
+  const arc = document.getElementById('tempArc');
+  arc.setAttribute('stroke-dashoffset', (circ * (1 - temp / 100)).toFixed(1));
+  arc.setAttribute('stroke', temp >= 65 ? '#ff4d5a' : (temp >= 40 ? '#f5b942' : '#16c784'));
+  document.getElementById('tempNum').textContent = temp + '°';
+  document.getElementById('regimeTag').textContent = m.regime || '存量博弈';
+  document.getElementById('posCapText').textContent = m.position_cap || '';
+
+  const pASoe = APP_DATA.pool_1to2.filter(x => (x.soe_bonus || 0) > 0).length;
+  const pABj = APP_DATA.pool_1to2.filter(x => x.soe_tier === '北京央企' || x.soe_tier === '京属央企').length;
+  const pBSoe = APP_DATA.pool_lurk.filter(x => (x.soe_bonus || 0) > 0).length;
+  const pBBj = APP_DATA.pool_lurk.filter(x => x.soe_tier === '北京央企' || x.soe_tier === '京属央企').length;
+  document.getElementById('soeStatsGrid').innerHTML = `
+    <div class="soe-tile" onclick="jumpToPoolFilter('A','soe')">
+      <div class="sub">一进二打板池 · 央国企</div>
+      <div class="num">${pASoe}<span style="font-size:12px;color:var(--muted);">/${APP_DATA.pool_1to2.length}</span></div>
+      <div class="sub">含北京/京属央企 <strong style="color:var(--gold)">${pABj}</strong> 支 →</div>
+    </div>
+    <div class="soe-tile" onclick="jumpToPoolFilter('B','soe')">
+      <div class="sub">趋势潜伏池 · 央国企</div>
+      <div class="num">${pBSoe}<span style="font-size:12px;color:var(--muted);">/${APP_DATA.pool_lurk.length}</span></div>
+      <div class="sub">含北京/京属央企 <strong style="color:var(--gold)">${pBBj}</strong> 支 →</div>
+    </div>
+  `;
+
+  const radar = APP_DATA.lhb_radar || { bull_lock: [], warn_trap: [] };
+  let rHtml = '';
+  (radar.bull_lock || []).forEach(x => {
+    rHtml += `<div class="radar-item bull"><strong class="up">[${x.tier || 'T1'}锁仓] ${x.name} (${x.code})</strong><div class="sub" style="color:#d6e0f0;margin-top:2px;">${x.tag}</div></div>`;
+  });
+  (radar.warn_trap || []).forEach(x => {
+    rHtml += `<div class="radar-item warn"><strong class="down">[排雷预警] ${x.name} (${x.code})</strong><div class="sub" style="color:#d6e0f0;margin-top:2px;">${x.tag}</div></div>`;
+  });
+  document.getElementById('lhbRadarBox').innerHTML = rHtml || '<div class="sub">今日暂无显著龙虎榜异动预警。</div>';
+
+  document.getElementById('macroNotes').innerHTML = (m.macro_notes || []).map(n => `<li style="margin-bottom:5px;">${n}</li>`).join('');
+}
+
+function soeBadgeClass(tier) {
+  return (tier === '北京央企' || tier === '京属央企') ? 'soe-bj' : (tier === '民企/无实控人' ? '' : 'soe-other');
+}
+function statusClass(st) {
+  return st === '重点盯' ? 'focus' : (st === '已上车' ? 'in' : (st === '已止盈' ? 'done' : ''));
+}
+
+function renderPoolA() {
+  const list = APP_DATA.pool_1to2 || [];
+  document.getElementById('poolACount').textContent = `${list.length}/8 支 (上限8支)`;
+  document.getElementById('poolABar').style.width = `${Math.min(100, list.length / 8 * 100)}%`;
+
+  const f = CURRENT_FILTER.A;
+  const filtered = list.filter(s => {
+    if (f === 'bj_soe') return s.soe_tier === '北京央企' || s.soe_tier === '京属央企';
+    if (f === 'soe') return (s.soe_bonus || 0) > 0;
+    if (f === 'T1') return s.lhb_tier === 'T1';
+    if (f === 'T2') return s.lhb_tier === 'T2';
+    if (f === '20cm') return (s.board_type || '').includes('20');
+    return true;
+  });
+
+  if (!filtered.length) {
+    document.getElementById('poolAList').innerHTML = '<div class="card sub" style="text-align:center;">当前筛选条件下暂无标的。</div>';
+    return;
+  }
+
+  document.getElementById('poolAList').innerHTML = filtered.map((s, idx) => {
+    const baseW = Math.max(0, (s.strategy_score || 0) / 14 * 100);
+    const soeW = Math.max(0, (s.soe_bonus || 0) / 14 * 100);
+    const lhbW = Math.max(0, (s.lhb_score || 0) / 14 * 100);
+    const lhbCls = s.lhb_tier === 'T1' ? 't1' : (s.lhb_tier === 'T2' ? 't2' : (s.lhb_tier === 'T3' ? 't3' : ''));
+    return `<div class="stock-card">
+      <div class="stock-head">
+        <div>
+          <span class="rank-badge">#${s.rank || idx + 1}</span>
+          <span class="st-name">${s.name}</span>
+          <span class="st-code">${s.code}</span>
+          <div class="sub" style="margin-top:2px;">${s.sector} · ${s.board_type || '主板10%'} · 首封 ${s.first_seal_time || '--'}</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val">${Number(s.total_score).toFixed(1)}</div>
+          <div class="score-sub">战${s.strategy_score}+央${s.soe_bonus}${s.lhb_score >= 0 ? '+' : ''}${s.lhb_score}</div>
+        </div>
+      </div>
+      <div class="stack-bar">
+        <div class="sb-base" style="width:${baseW}%"></div>
+        <div class="sb-soe" style="width:${soeW}%"></div>
+        <div class="sb-lhb" style="width:${lhbW}%"></div>
+      </div>
+      <div class="tags">
+        <span class="tag ${soeBadgeClass(s.soe_tier)}">${s.soe_tier} +${s.soe_bonus}</span>
+        <span class="tag ${lhbCls}">${s.lhb_tag}</span>
+      </div>
+      <div class="metrics-line">
+        <span>收盘 <strong>${s.close}</strong></span>
+        <span>换手 <strong>${s.turnover}%</strong></span>
+        <span>封成比 <strong>${s.seal_to_amount}%</strong></span>
+        <span>5日防线 <strong>${s.ma5}</strong></span>
+      </div>
+      <div style="font-size:12px;color:#cfd9ea;">${s.catalyst}</div>
+      <div class="plan-box"><strong>次日剧本：</strong>${s.plan}</div>
+      <div class="card-foot">
+        <button class="status-pill ${statusClass(s.status)}" onclick="cycleStatus('A','${s.code}')">状态: ${s.status || '待观察'}</button>
+        <button class="btn-xs" style="color:var(--muted);" onclick="removeStock('A','${s.code}')">移出池</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPoolB() {
+  const list = APP_DATA.pool_lurk || [];
+  document.getElementById('poolBCount').textContent = `${list.length}/8 支 (上限8支)`;
+  document.getElementById('poolBBar').style.width = `${Math.min(100, list.length / 8 * 100)}%`;
+
+  const f = CURRENT_FILTER.B;
+  const filtered = list.filter(s => {
+    if (f === 'bj_soe') return s.soe_tier === '北京央企' || s.soe_tier === '京属央企';
+    if (f === 'soe') return (s.soe_bonus || 0) > 0;
+    if (f === 'buyback') return !!s.has_cancel_buyback;
+    if (f === 'a50') return !!s.in_a50;
+    if (f === 'sesame') return (s.vol_ratio_pct || 100) <= 30;
+    return true;
+  });
+
+  if (!filtered.length) {
+    document.getElementById('poolBList').innerHTML = '<div class="card sub" style="text-align:center;">当前筛选条件下暂无标的。</div>';
+    return;
+  }
+
+  document.getElementById('poolBList').innerHTML = filtered.map((s, idx) => {
+    const baseW = Math.max(0, (s.strategy_score || 0) / 13.5 * 100);
+    const soeW = Math.max(0, (s.soe_bonus || 0) / 13.5 * 100);
+    const extW = Math.max(0, (s.extra_bonus || 0) / 13.5 * 100);
+    return `<div class="stock-card">
+      <div class="stock-head">
+        <div>
+          <span class="rank-badge">#${s.rank || idx + 1}</span>
+          <span class="st-name">${s.name}</span>
+          <span class="st-code">${s.code}</span>
+          <div class="sub" style="margin-top:2px;">${s.sector} · PE ${s.pe_ttm || '--'} · 相对量比 ${s.vol_ratio_pct || '--'}%</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val">${Number(s.total_score).toFixed(1)}</div>
+          <div class="score-sub">战${s.strategy_score}+央${s.soe_bonus}+垫${s.extra_bonus || 0}</div>
+        </div>
+      </div>
+      <div class="stack-bar">
+        <div class="sb-base" style="width:${baseW}%"></div>
+        <div class="sb-soe" style="width:${soeW}%"></div>
+        <div class="sb-extra" style="width:${extW}%"></div>
+      </div>
+      <div class="tags">
+        <span class="tag ${soeBadgeClass(s.soe_tier)}">${s.soe_tier} +${s.soe_bonus}</span>
+        ${(s.safety_tags || []).map(t => `<span class="tag safe">${t}</span>`).join('')}
+      </div>
+      <div class="metrics-line">
+        <span>现价 <strong>${s.close}</strong></span>
+        <span>20日 <strong>${s.ma20}</strong></span>
+        <span>30日 <strong>${s.ma30}</strong></span>
+        <span>年线 <strong>${s.ma250}</strong></span>
+      </div>
+      <div style="font-size:12px;color:#cfd9ea;">${s.catalyst}</div>
+      <div class="plan-box" style="border-left-color:var(--green);"><strong>潜伏锚点：</strong>${s.plan}</div>
+      <div class="card-foot">
+        <button class="status-pill ${statusClass(s.status)}" onclick="cycleStatus('B','${s.code}')">状态: ${s.status || '待观察'}</button>
+        <button class="btn-xs" style="color:var(--muted);" onclick="removeStock('B','${s.code}')">移出池</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderVeto() {
+  const bl = APP_DATA.blacklist || [];
+  document.getElementById('blacklistBox').innerHTML = bl.length ? bl.map(b => `
+    <div class="bl-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong class="up">${b.name} (${b.code})</strong>
+        <span class="tag t1">${b.tag}</span>
+      </div>
+      <div style="font-size:12px;color:#e4cad0;margin-top:4px;">${b.reason}</div>
+    </div>
+  `).join('') : '<div class="sub">今日暂无触发黑名单标的。</div>';
+}
+
+function cycleStatus(pool, code) {
+  const arr = pool === 'A' ? APP_DATA.pool_1to2 : APP_DATA.pool_lurk;
+  const item = arr.find(x => x.code === code);
+  if (!item) return;
+  const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(item.status || '待观察') + 1) % STATUS_CYCLE.length];
+  item.status = next;
+  saveUserLocal();
+  if (pool === 'A') renderPoolA(); else renderPoolB();
+}
+
+function removeStock(pool, code) {
+  if (pool === 'A') {
+    APP_DATA.pool_1to2 = APP_DATA.pool_1to2.filter(x => x.code !== code);
+    APP_DATA.pool_1to2.forEach((x, i) => x.rank = i + 1);
+    saveUserLocal({ customPoolA: APP_DATA.pool_1to2 });
+  } else {
+    APP_DATA.pool_lurk = APP_DATA.pool_lurk.filter(x => x.code !== code);
+    APP_DATA.pool_lurk.forEach((x, i) => x.rank = i + 1);
+    saveUserLocal({ customPoolB: APP_DATA.pool_lurk });
+  }
+  renderMarket();
+  if (pool === 'A') renderPoolA(); else renderPoolB();
+  showToast('已移出选股池');
+}
+
+function openModal(id) {
+  if (id === 'syncModal') document.getElementById('jsonArea').value = JSON.stringify(APP_DATA, null, 2);
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openAddModal(pool) {
+  document.getElementById('addPoolType').value = pool;
+  document.getElementById('addModalTitle').textContent = pool === 'A'
+    ? '新增一进二标的 (满8支自动淘汰末位)'
+    : '新增趋势潜伏标的 (满8支自动淘汰末位)';
+  document.getElementById('fLhbWrap').style.display = pool === 'A' ? 'block' : 'none';
+  document.getElementById('fExtraWrap').style.display = pool === 'B' ? 'block' : 'none';
+  openModal('addModal');
+}
+
+function submitNewStock() {
+  const pool = document.getElementById('addPoolType').value;
+  const name = document.getElementById('fName').value.trim();
+  const code = document.getElementById('fCode').value.trim().padStart(6, '0');
+  if (!name || !code) return showToast('请填写股票名称与代码');
+
+  const sector = document.getElementById('fSector').value.trim() || '主线核心';
+  const soe = document.getElementById('fSoe').value;
+  const soeBonus = SOE_BONUS[soe] || 0;
+  const baseScore = Math.min(10, Math.max(0, parseFloat(document.getElementById('fBaseScore').value) || 8.0));
+  const cat = document.getElementById('fCat').value.trim() || '手动录入关注标的';
+  const plan = document.getElementById('fPlan').value.trim() || '遵循反量化9:20-9:25分歧承接规则，严守均线防守。';
+
+  if (pool === 'A') {
+    const lhb = document.getElementById('fLhb').value;
+    if (lhb === 'T4') {
+      return showToast('⛔ 触发 T4 机构/北向大额派发(-2.0)，系统已一票否决拦截！');
+    }
+    const lhbScore = LHB_SCORE[lhb] || 0;
+    const total = Number((baseScore + soeBonus + lhbScore).toFixed(1));
+    const entry = {
+      code, name, sector, board_type: (code.startsWith('30') || code.startsWith('68')) ? '双创20cm' : '主板10%',
+      close: '--', turnover: '--', first_seal_time: '手动', seal_to_amount: '--', ma5: '--',
+      soe_tier: soe, soe_bonus: soeBonus, lhb_tier: lhb, lhb_score: lhbScore,
+      lhb_tag: lhb === 'NONE' ? '未登榜' : `${lhb} 手动录入(${lhbScore >= 0 ? '+' : ''}${lhbScore})`,
+      strategy_score: baseScore, total_score: total, catalyst: cat, plan, status: '重点盯'
+    };
+    APP_DATA.pool_1to2 = APP_DATA.pool_1to2.filter(x => x.code !== code);
+    APP_DATA.pool_1to2.push(entry);
+    APP_DATA.pool_1to2.sort((a, b) => b.total_score - a.total_score);
+    let evicted = null;
+    if (APP_DATA.pool_1to2.length > 8) evicted = APP_DATA.pool_1to2.pop();
+    APP_DATA.pool_1to2.forEach((x, i) => x.rank = i + 1);
+    saveUserLocal({ customPoolA: APP_DATA.pool_1to2 });
+    renderMarket(); renderPoolA(); closeModal('addModal');
+    showToast(evicted ? `已加入 ${name}，自动淘汰末位 ${evicted.name}` : `已加入一进二池 (${APP_DATA.pool_1to2.length}/8)`);
+  } else {
+    const extra = parseFloat(document.getElementById('fExtra').value) || 0;
+    const total = Number((baseScore + soeBonus + extra).toFixed(1));
+    const entry = {
+      code, name, sector, close: '--', pe_ttm: '--', vol_ratio_pct: 28,
+      ma20: '--', ma30: '--', ma250: '--', soe_tier: soe, soe_bonus: soeBonus, extra_bonus: extra,
+      has_cancel_buyback: extra >= 1.0, in_a50: extra === 0.5 || extra === 1.5,
+      safety_tags: [extra >= 1.0 ? '100%真注销回购' : '趋势低吸'],
+      strategy_score: baseScore, total_score: total, catalyst: cat, plan, status: '重点盯'
+    };
+    APP_DATA.pool_lurk = APP_DATA.pool_lurk.filter(x => x.code !== code);
+    APP_DATA.pool_lurk.push(entry);
+    APP_DATA.pool_lurk.sort((a, b) => b.total_score - a.total_score);
+    let evicted = null;
+    if (APP_DATA.pool_lurk.length > 8) evicted = APP_DATA.pool_lurk.pop();
+    APP_DATA.pool_lurk.forEach((x, i) => x.rank = i + 1);
+    saveUserLocal({ customPoolB: APP_DATA.pool_lurk });
+    renderMarket(); renderPoolB(); closeModal('addModal');
+    showToast(evicted ? `已加入 ${name}，自动淘汰末位 ${evicted.name}` : `已加入趋势潜伏池 (${APP_DATA.pool_lurk.length}/8)`);
+  }
+}
+
+function openMarketEditModal() {
+  const m = APP_DATA.market;
+  document.getElementById('mAmt').value = m.total_amount_yi || 13500;
+  document.getElementById('mTemp').value = m.temperature || 42;
+  document.getElementById('mUp').value = m.up_count || 0;
+  document.getElementById('mDown').value = m.down_count || 0;
+  document.getElementById('mCap').value = m.position_cap || '';
+  document.getElementById('mNotes').value = (m.macro_notes || []).join('\n');
+  openModal('marketEditModal');
+}
+
+function saveMarketEdit() {
+  const patch = {
+    total_amount_yi: parseFloat(document.getElementById('mAmt').value) || APP_DATA.market.total_amount_yi,
+    temperature: parseInt(document.getElementById('mTemp').value, 10) || APP_DATA.market.temperature,
+    up_count: parseInt(document.getElementById('mUp').value, 10) || 0,
+    down_count: parseInt(document.getElementById('mDown').value, 10) || 0,
+    position_cap: document.getElementById('mCap').value.trim(),
+    macro_notes: document.getElementById('mNotes').value.split('\n').map(s => s.trim()).filter(Boolean)
+  };
+  Object.assign(APP_DATA.market, patch);
+  saveUserLocal({ marketPatch: patch });
+  renderMarket();
+  closeModal('marketEditModal');
+  showToast('大盘数据已保存至本地');
+}
+
+function importJsonData() {
+  try {
+    const parsed = JSON.parse(document.getElementById('jsonArea').value);
+    if (!parsed.market || !Array.isArray(parsed.pool_1to2) || !Array.isArray(parsed.pool_lurk)) {
+      return showToast('JSON 缺少 market / pool_1to2 / pool_lurk 字段');
+    }
+    parsed.pool_1to2 = parsed.pool_1to2.sort((a,b) => b.total_score - a.total_score).slice(0, 8);
+    parsed.pool_lurk = parsed.pool_lurk.sort((a,b) => b.total_score - a.total_score).slice(0, 8);
+    APP_DATA = parsed;
+    saveUserLocal({ customPoolA: APP_DATA.pool_1to2, customPoolB: APP_DATA.pool_lurk });
+    renderDateSelect();
+    renderAll();
+    closeModal('syncModal');
+    showToast('JSON 导入成功（双池已自动截断至 ≤8 支）');
+  } catch (e) {
+    showToast('JSON 格式解析失败：' + e.message);
+  }
+}
+
+function copyJsonExport() {
+  navigator.clipboard.writeText(JSON.stringify(APP_DATA, null, 2)).then(() => showToast('当前 JSON 已复制'));
+}
+
+function copyWechatReport() {
+  const m = APP_DATA.market;
+  const lines = [
+    `【游资×量化 V3 复盘 · ${APP_DATA.trade_date}】`,
+    `大盘：成交${(m.total_amount_yi/10000).toFixed(2)}万亿 | 涨${m.up_count}/跌${m.down_count} | 涨停${m.zt_count}(封板率${m.seal_rate}%) | 温度${m.temperature}°C`,
+    `仓位红线：${m.regime} — ${m.position_cap}`,
+    ``,
+    `🔥 一进二打板池 (${APP_DATA.pool_1to2.length}/8)：`,
+    ...APP_DATA.pool_1to2.map((s,i) => `${i+1}. ${s.name}(${s.code}) [${s.soe_tier}/${s.lhb_tier}] ${s.total_score}分 | ${s.sector}`),
+    ``,
+    `🎯 趋势潜伏池 (${APP_DATA.pool_lurk.length}/8)：`,
+    ...APP_DATA.pool_lurk.map((s,i) => `${i+1}. ${s.name}(${s.code}) [${s.soe_tier}] ${s.total_score}分 | ${s.sector}`),
+    ``,
+    `⛔ 今日避雷：${(APP_DATA.blacklist || []).slice(0,4).map(b => `${b.name}(${b.tag})`).join('、')}`
+  ];
+  const notes = document.getElementById('dailyNotes').value.trim();
+  if (notes) lines.push('', `📝 手记：${notes}`);
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('微信复盘纯文本已复制'));
+}
+
+// SOP 清单
+function renderChecklist() {
+  const k = 'dragon_v3_sop_' + APP_DATA.trade_date;
+  let state = [];
+  try { state = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
+  document.getElementById('sopChecklist').innerHTML = SOP_ITEMS.map((txt, i) => {
+    const ck = !!state[i];
+    return `<label class="check-item ${ck ? 'checked' : ''}">
+      <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleSop(${i}, this.checked)" />
+      <span style="font-size:12px;">${txt}</span>
+    </label>`;
+  }).join('');
+}
+function toggleSop(idx, checked) {
+  const k = 'dragon_v3_sop_' + APP_DATA.trade_date;
+  let state = [];
+  try { state = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
+  state[idx] = checked;
+  localStorage.setItem(k, JSON.stringify(state));
+  renderChecklist();
+}
+function resetChecklist() {
+  localStorage.removeItem('dragon_v3_sop_' + APP_DATA.trade_date);
+  renderChecklist();
+}
+
+// V3 龙虎榜席位穿透计算器
+function renderSeatRows() {
+  document.getElementById('lhbSeatRows').innerHTML = CALC_SEATS.map((s, i) => `
+    <div class="seat-row">
+      <input class="input" style="padding:6px;font-size:11px;" value="${s.name}" placeholder="席位名" oninput="CALC_SEATS[${i}].name=this.value;calcLhb()" />
+      <input class="input" style="padding:6px;font-size:11px;" type="number" value="${s.buy}" placeholder="买(万)" oninput="CALC_SEATS[${i}].buy=parseFloat(this.value)||0;calcLhb()" />
+      <input class="input" style="padding:6px;font-size:11px;" type="number" value="${s.sell}" placeholder="卖(万)" oninput="CALC_SEATS[${i}].sell=parseFloat(this.value)||0;calcLhb()" />
+      <button class="btn-xs" onclick="CALC_SEATS.splice(${i},1);renderSeatRows();calcLhb()">×</button>
+    </div>
+  `).join('');
+}
+function addPresetSeat(name, buy, sell) {
+  CALC_SEATS.push({ name, buy, sell });
+  renderSeatRows();
+  calcLhb();
+}
+function clearSeats() { CALC_SEATS = []; renderSeatRows(); calcLhb(); }
+function calcLhb() {
+  let inst = 0, north = 0, youzi = 0, doT = 0;
+  const doTList = [];
+  CALC_SEATS.forEach(s => {
+    const net = (s.buy || 0) - (s.sell || 0);
+    const mx = Math.max(s.buy || 0, s.sell || 0), mn = Math.min(s.buy || 0, s.sell || 0);
+    const sym = mx > 0 ? mn / mx : 0;
+    if (sym >= 0.7 && (s.buy + s.sell) >= 2000) {
+      doT++;
+      doTList.push(`${s.name || '席位'}(对称${(sym*100).toFixed(0)}%)`);
+    }
+    if (s.name.includes('机构')) inst += net;
+    else if (s.name.includes('股通') || s.name.includes('北向')) north += net;
+    else if (/章盟主|陈小群|呼家楼|作手新一|方新侠|消闲派|养家|六一|江苏路|黄河路/.test(s.name)) youzi += net;
+  });
+  let verdict = '常规接力 (+0.3)', color = 'var(--blue)';
+  if (inst + north <= -5000) { verdict = '⛔ T4 主力集体派发 (-2.0，直接一票否决！)'; color = 'var(--red)'; }
+  else if (doT >= 1) { verdict = `⚠️ T3 量化等额倒T预警 (-1.0) · 检出: ${doTList.join('、')}`; color = 'var(--warn)'; }
+  else if (youzi >= 1000 && (inst >= 1000 || north >= 1000)) { verdict = '🔥 T1 顶级真合力锁仓 (+2.0)'; color = 'var(--red)'; }
+  else if (youzi >= 1500 || inst >= 2000 || north >= 1500) { verdict = '✅ T2 单边强引导 (+1.2 ~ +1.5)'; color = 'var(--green)'; }
+
+  const box = document.getElementById('lhbCalcResult');
+  box.style.borderLeftColor = color;
+  box.innerHTML = `<strong style="color:${color}">${verdict}</strong><br><span class="sub">机构净买: ${inst.toFixed(0)}万 | 北向净买: ${north.toFixed(0)}万 | 一线游资净买: ${youzi.toFixed(0)}万 | 倒T席位: ${doT}个</span>`;
+}
+
+function calcSeal() {
+  const seal = parseFloat(document.getElementById('cSeal').value) || 0;
+  const amt = parseFloat(document.getElementById('cAmt').value) || 1;
+  const flt = parseFloat(document.getElementById('cFloat').value) || 1;
+  const rAmt = seal / amt * 100;
+  const rFlt = seal / flt * 100;
+  const grade = (rAmt >= 30 || rFlt >= 4) ? '🔥 真封单满分 (强锁仓)' : ((rAmt >= 20 || rFlt >= 3) ? '✅ 合格真封单 (可入一进二池)' : '⚠️ 封单偏弱 (谨防次日核按钮)');
+  document.getElementById('sealResult').innerHTML = `<strong>${grade}</strong><br><span class="sub">封成比 ${rAmt.toFixed(1)}% (标准≥20%) · 封流比 ${rFlt.toFixed(2)}% (标准≥3%)</span>`;
+}
+
+// 启动：优先从云端 ./data/daily_data.json 自动拉取
+refreshFromCloud(false);
+</script>
+</body>
+</html>
