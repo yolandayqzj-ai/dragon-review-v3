@@ -65,5 +65,6 @@ jobs:
           else
             TODAY=$(TZ=Asia/Shanghai date +"%Y-%m-%d %H:%M")
             git commit -m "chore(daily): 自动更新复盘双池数据 (${TODAY} CST)"
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi
