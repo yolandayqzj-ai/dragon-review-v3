@@ -376,7 +376,7 @@ def _consecutive_boards(code: str, date_iso: str, ratio: float) -> int:
     df = df.sort_values("日期").reset_index(drop=True)
     if str(df.iloc[-1]["日期"])[:10] != date_iso:
         return 1
-    boards = 1
+    boards = 0
     for i in range(len(df) - 1, 0, -1):
         prev_c = float(df.iloc[i - 1]["收盘"])
         c = float(df.iloc[i]["收盘"])
