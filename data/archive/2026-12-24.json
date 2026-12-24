@@ -1,0 +1,345 @@
+{
+  "version": "V3-AUTO",
+  "trade_date": "2026-12-24",
+  "generated_at": "2026-12-24 19:19:29 CST",
+  "source": "GitHub Actions · 新浪/腾讯公开行情自动跑盘",
+  "market": {
+    "indices": [
+      {
+        "name": "上证指数",
+        "code": "000001",
+        "close": 3583.72,
+        "pct_chg": 0.14
+      },
+      {
+        "name": "深证成指",
+        "code": "399001",
+        "close": 10478.06,
+        "pct_chg": 0.39
+      },
+      {
+        "name": "创业板指",
+        "code": "399006",
+        "close": 2238.04,
+        "pct_chg": 0.48
+      },
+      {
+        "name": "科创50",
+        "code": "000688",
+        "close": 1263.06,
+        "pct_chg": 1.35
+      }
+    ],
+    "total_amount_yi": 12132.0,
+    "up_count": 3169,
+    "down_count": 2494,
+    "zt_count": 66,
+    "dt_count": 30,
+    "broken_count": 30,
+    "seal_rate": 68.8,
+    "max_boards": 6,
+    "temperature": 68,
+    "regime": "存量缩量博弈期",
+    "position_cap": "严控 2—3 成试错，只买分歧承接、不追高开一致",
+    "macro_notes": [
+      "每日盘前 09:00 核对隔夜美股/费城半导体、央行公开市场操作与交易所异动公告",
+      "存量缩量市（1.2万亿-1.5万亿）严格控制在 2-3 成试错，只买分歧承接、不追高开一致",
+      "严防 10日±100% / 30日±200% 严重异动红线及富时A50/MSCI调仓窗口"
+    ]
+  },
+  "soe_stats": {
+    "pool_1to2_soe_count": 0,
+    "pool_1to2_bj_central": 0,
+    "pool_lurk_soe_count": 6,
+    "pool_lurk_bj_central": 4
+  },
+  "lhb_radar": {
+    "bull_lock": [],
+    "warn_trap": []
+  },
+  "pool_1to2": [],
+  "pool_lurk": [
+    {
+      "code": "600941",
+      "name": "中国移动",
+      "sector": "央企/政策趋势",
+      "board_type": "主板10%",
+      "close": 104.27,
+      "pct_chg": -1.29,
+      "pe_ttm": 16.4,
+      "vol_ratio_pct": 42.9,
+      "ma20": 104.4,
+      "ma30": 105.19,
+      "ma250": 94.67,
+      "three_no_count": 3,
+      "soe_tier": "北京央企",
+      "controller": "国务院国资委/中国移动",
+      "soe_bonus": 2.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 8.6,
+      "total_score": 10.6,
+      "catalyst": "站稳250日年线(94.67)及2+3暖空气带，近3日均量降至20日峰值43%",
+      "plan": "回踩20/30日线(104.4/105.19)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看104.4与年线(94.67)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 1
+    },
+    {
+      "code": "600025",
+      "name": "华能水电",
+      "sector": "防御电力/水电",
+      "board_type": "主板10%",
+      "close": 11.66,
+      "pct_chg": 0.95,
+      "pe_ttm": 25.9,
+      "vol_ratio_pct": 55.9,
+      "ma20": 11.58,
+      "ma30": 11.51,
+      "ma250": 9.83,
+      "three_no_count": 3,
+      "soe_tier": "京属央企",
+      "controller": "国务院国资委/中国华能集团",
+      "soe_bonus": 1.5,
+      "extra_bonus": 0.5,
+      "has_cancel_buyback": false,
+      "in_a50": true,
+      "safety_tags": [
+        "A50/长线托底"
+      ],
+      "strategy_score": 8.3,
+      "total_score": 10.3,
+      "catalyst": "水电央企中军+A50纳入+冬季用电负荷新高",
+      "plan": "回踩20/30日线(11.58/11.51)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看11.51与年线(9.83)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 2
+    },
+    {
+      "code": "600027",
+      "name": "华电国际",
+      "sector": "央企/政策趋势",
+      "board_type": "主板10%",
+      "close": 5.14,
+      "pct_chg": 1.18,
+      "pe_ttm": 10.5,
+      "vol_ratio_pct": 39.9,
+      "ma20": 5.07,
+      "ma30": 5.13,
+      "ma250": 4.9,
+      "three_no_count": 1,
+      "soe_tier": "京属央企",
+      "controller": "在京央企集团下属平台(自动识别)",
+      "soe_bonus": 1.5,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 8.6,
+      "total_score": 10.1,
+      "catalyst": "站稳250日年线(4.9)及2+3暖空气带，近3日均量降至20日峰值40%",
+      "plan": "回踩20/30日线(5.07/5.13)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看5.07与年线(4.9)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 3
+    },
+    {
+      "code": "003816",
+      "name": "中国广核",
+      "sector": "核技术/核电央企",
+      "board_type": "主板10%",
+      "close": 4.75,
+      "pct_chg": 2.15,
+      "pe_ttm": 24.6,
+      "vol_ratio_pct": 66.6,
+      "ma20": 4.74,
+      "ma30": 4.72,
+      "ma250": 4.23,
+      "three_no_count": 1,
+      "soe_tier": "非京央企",
+      "controller": "国务院国资委/中广核集团",
+      "soe_bonus": 1.0,
+      "extra_bonus": 0.5,
+      "has_cancel_buyback": false,
+      "in_a50": true,
+      "safety_tags": [
+        "A50/长线托底"
+      ],
+      "strategy_score": 8.4,
+      "total_score": 9.9,
+      "catalyst": "核电央企中军+A50纳入+高股息防御",
+      "plan": "回踩20/30日线(4.74/4.72)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看4.72与年线(4.23)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 4
+    },
+    {
+      "code": "601939",
+      "name": "建设银行",
+      "sector": "央企/政策趋势",
+      "board_type": "主板10%",
+      "close": 11.6,
+      "pct_chg": -0.94,
+      "pe_ttm": 8.9,
+      "vol_ratio_pct": 55.6,
+      "ma20": 11.78,
+      "ma30": 11.93,
+      "ma250": 9.94,
+      "three_no_count": 2,
+      "soe_tier": "北京央企",
+      "controller": "国务院国资委/中央部委(自动识别)",
+      "soe_bonus": 2.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 7.3,
+      "total_score": 9.3,
+      "catalyst": "站稳250日年线(9.94)及2+3暖空气带，近3日均量降至20日峰值56%",
+      "plan": "回踩20/30日线(11.78/11.93)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看11.78与年线(9.94)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 5
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "sector": "产业硬逻辑趋势",
+      "board_type": "主板10%",
+      "close": 39.12,
+      "pct_chg": -0.96,
+      "pe_ttm": 7.5,
+      "vol_ratio_pct": 30.5,
+      "ma20": 39.79,
+      "ma30": 40.06,
+      "ma250": 37.64,
+      "three_no_count": 2,
+      "soe_tier": "地方国企",
+      "controller": "地方国资委(自动识别)",
+      "soe_bonus": 0.5,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 7.9,
+      "total_score": 8.4,
+      "catalyst": "站稳250日年线(37.64)及2+3暖空气带，近3日均量降至20日峰值30%",
+      "plan": "回踩20/30日线(39.79/40.06)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看39.79与年线(37.64)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 6
+    },
+    {
+      "code": "688169",
+      "name": "石头科技",
+      "sector": "产业硬逻辑趋势",
+      "board_type": "双创20cm",
+      "close": 161.0,
+      "pct_chg": -1.38,
+      "pe_ttm": 30.4,
+      "vol_ratio_pct": 54.4,
+      "ma20": 160.52,
+      "ma30": 152.35,
+      "ma250": 126.32,
+      "three_no_count": 3,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 8.0,
+      "total_score": 8.0,
+      "catalyst": "站稳250日年线(126.32)及2+3暖空气带，近3日均量降至20日峰值54%",
+      "plan": "回踩20/30日线(160.52/152.35)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看152.35与年线(126.32)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 7
+    },
+    {
+      "code": "603259",
+      "name": "药明康德",
+      "sector": "产业硬逻辑趋势",
+      "board_type": "主板10%",
+      "close": 156.86,
+      "pct_chg": 0.88,
+      "pe_ttm": 23.4,
+      "vol_ratio_pct": 38.2,
+      "ma20": 152.01,
+      "ma30": 149.57,
+      "ma250": 121.69,
+      "three_no_count": 1,
+      "soe_tier": "民企/无实控人",
+      "controller": "民营/市场化",
+      "soe_bonus": 0.0,
+      "extra_bonus": 0.0,
+      "has_cancel_buyback": false,
+      "in_a50": false,
+      "safety_tags": [
+        "2+3年线多头回踩"
+      ],
+      "strategy_score": 7.9,
+      "total_score": 7.9,
+      "catalyst": "站稳250日年线(121.69)及2+3暖空气带，近3日均量降至20日峰值38%",
+      "plan": "回踩20/30日线(152.01/149.57)缩量企稳分批潜伏，不追早盘第一波脉冲；波段硬防守看149.57与年线(121.69)，主升段严守'三不再'分批止盈。",
+      "status": "待观察",
+      "rank": 8
+    }
+  ],
+  "blacklist": [
+    {
+      "code": "002086",
+      "name": "东方海洋",
+      "tag": "人工终审/辟谣",
+      "reason": "高位连续死亡换手+量化等额倒T+破位风险"
+    },
+    {
+      "code": "600877",
+      "name": "电科芯片",
+      "tag": "人工终审/辟谣",
+      "reason": "极端高PE(>1000倍)亏损风险提示"
+    },
+    {
+      "code": "000586",
+      "name": "汇源通信",
+      "tag": "人工终审/辟谣",
+      "reason": "公告澄清无相关产能（辟谣伪题材）"
+    },
+    {
+      "code": "603986",
+      "name": "兆易创新",
+      "tag": "人工终审/辟谣",
+      "reason": "历史高位+指数调仓抛压观察期（禁做长线底仓）"
+    },
+    {
+      "code": "600567",
+      "name": "山鹰国际",
+      "tag": "面值退市红线",
+      "reason": "收盘 0.58 元逼近/跌破1元面值线，严格一票否决"
+    },
+    {
+      "code": "600606",
+      "name": "绿地控股",
+      "tag": "面值退市红线",
+      "reason": "收盘 0.88 元逼近/跌破1元面值线，严格一票否决"
+    },
+    {
+      "code": "000926",
+      "name": "福星股份",
+      "tag": "面值退市红线",
+      "reason": "收盘 0.56 元逼近/跌破1元面值线，严格一票否决"
+    },
+    {
+      "code": "002146",
+      "name": "荣盛发展",
+      "tag": "面值退市红线",
+      "reason": "收盘 0.45 元逼近/跌破1元面值线，严格一票否决"
+    }
+  ]
+}
