@@ -1,4 +1,4 @@
-name: Daily A-Share V3 Review Auto-Runner
+name: Daily A-Share V3.1 Review Auto-Runner
 
 on:
   schedule:
@@ -17,10 +17,6 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: dragon-review-v3-market-data
-  cancel-in-progress: false
 
 jobs:
   run-daily-review:
@@ -41,7 +37,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 4. 运行 V3 每日复盘与双池选股引擎
+      - name: 4. 运行 V3.1 每日复盘与八大游资追踪引擎
         env:
           INPUT_DATE: ${{ github.event.inputs.trade_date }}
           INPUT_FORCE: ${{ github.event.inputs.force_run }}
@@ -64,7 +60,6 @@ jobs:
             echo "今日无数据变更（可能为节假日休市），跳过提交。"
           else
             TODAY=$(TZ=Asia/Shanghai date +"%Y-%m-%d %H:%M")
-            git commit -m "chore(daily): 自动更新复盘双池数据 (${TODAY} CST)"
-            git pull --rebase origin main
-            git push origin main
+            git commit -m "chore(daily): 自动更新V3.1双池与八大游资追踪 (${TODAY} CST)"
+            git push
           fi

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>游资龙头复盘终端 · V3全自动云端版</title>
+<title>游资龙头复盘终端 · V3.1 八大游资云端版</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -14,16 +14,18 @@
     --border: #263044;
     --text: #e6edf7;
     --muted: #8b99b3;
-    --red: #ff4d5a;      /* A股红涨 */
+    --red: #ff4d5a;      /* A股红涨/净买 */
     --red-soft: rgba(255, 77, 90, 0.14);
-    --green: #16c784;    /* A股绿跌 */
+    --green: #16c784;    /* A股绿跌/净卖 */
     --green-soft: rgba(22, 199, 132, 0.14);
     --gold: #f5b942;     /* 央企/高亮 */
     --gold-soft: rgba(245, 185, 66, 0.15);
     --blue: #4da3ff;     /* 机构/科技 */
     --blue-soft: rgba(77, 163, 255, 0.14);
     --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.16);
     --warn: #ff9f43;
+    --warn-soft: rgba(255, 159, 67, 0.16);
     --radius: 14px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,8 +35,8 @@
     font-size: 14px; line-height: 1.5;
   }
   .app {
-    max-width: 500px; margin: 0 auto; min-height: 100vh; background: var(--bg);
-    padding-bottom: 78px; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.65);
+    max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: 80px; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.65);
   }
   /* 顶部栏 */
   .topbar {
@@ -45,7 +47,7 @@
   .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
   .brand-badge {
-    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
     background: linear-gradient(135deg, #ff4d5a, #f5b942); color: #0b0e14;
   }
   .top-actions { display: flex; align-items: center; gap: 6px; }
@@ -119,6 +121,43 @@
   }
   .soe-tile .num { font-size: 20px; font-weight: 800; color: var(--gold); }
 
+  /* 八大游资统一追踪面板 */
+  .youzi-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none;
+  }
+  .youzi-tabs::-webkit-scrollbar { display: none; }
+  .yz-pill {
+    flex: 0 0 auto; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    background: var(--bg-card-2); color: var(--muted); border: 1px solid var(--border);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .yz-pill.active {
+    background: linear-gradient(135deg, rgba(255,77,90,0.22), rgba(245,185,66,0.18));
+    color: #fff; border-color: rgba(245,185,66,0.65);
+  }
+  .yz-pill.caution { border-color: rgba(255,159,67,0.45); color: var(--warn); }
+  .yz-pill.caution.active { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .yz-cnt {
+    font-size: 10px; padding: 0 5px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: var(--text);
+  }
+  .yz-profile-box {
+    background: #101520; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; margin-bottom: 8px; font-size: 11px;
+  }
+  .yz-profile-box.warn-box { border-color: rgba(255,159,67,0.5); background: rgba(255,159,67,0.07); }
+  .yz-trade-row {
+    background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; margin-bottom: 7px; border-left: 3px solid var(--blue);
+  }
+  .yz-trade-row.buy { border-left-color: var(--red); }
+  .yz-trade-row.sell { border-left-color: var(--green); }
+  .yz-trade-row.caution { border-left-color: var(--warn); }
+  .yz-trade-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .yz-money { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .yz-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; gap: 6px; flex-wrap: wrap; }
+
   /* 龙虎榜雷达 */
   .radar-item {
     padding: 8px 10px; border-radius: 9px; margin-bottom: 6px; font-size: 12px;
@@ -167,7 +206,8 @@
   .tag.soe-other { background: rgba(245,185,66,0.08); color: #e2c275; border-color: rgba(245,185,66,0.25); }
   .tag.t1 { background: var(--red-soft); color: var(--red); border-color: rgba(255,77,90,0.45); }
   .tag.t2 { background: var(--blue-soft); color: var(--blue); border-color: rgba(77,163,255,0.4); }
-  .tag.t3 { background: rgba(255,159,67,0.16); color: var(--warn); border-color: rgba(255,159,67,0.4); }
+  .tag.t3 { background: var(--warn-soft); color: var(--warn); border-color: rgba(255,159,67,0.45); }
+  .tag.yz-hot { background: var(--purple-soft); color: #d8c6ff; border-color: rgba(167,139,250,0.5); }
   .tag.safe { background: var(--green-soft); color: var(--green); border-color: rgba(22,199,132,0.35); }
 
   /* 三段堆叠得分条 */
@@ -219,7 +259,7 @@
   /* 底部导航 */
   .tabbar {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 500px; z-index: 50;
+    width: 100%; max-width: 520px; z-index: 50;
     background: rgba(15, 19, 28, 0.96); backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
     display: grid; grid-template-columns: repeat(5, 1fr);
@@ -239,7 +279,7 @@
   }
   .modal-mask.open { display: flex; }
   .modal {
-    width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+    width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
     background: var(--bg-card); border-top: 1px solid var(--border);
     border-radius: 18px 18px 0 0; padding: 16px;
   }
@@ -268,7 +308,7 @@
     <div class="topbar-row">
       <div class="brand">
         <span>游资龙头复盘终端</span>
-        <span class="brand-badge">V3 云端自动</span>
+        <span class="brand-badge">V3.1 八大游资</span>
       </div>
       <div class="top-actions">
         <button class="btn-xs" onclick="refreshFromCloud(true)">↻ 刷新云端</button>
@@ -286,7 +326,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- TAB 1: 大盘温度 -->
+  <!-- TAB 1: 大盘与八大游资追踪 -->
   <section id="tab-market" class="page active">
     <div class="card">
       <div class="card-title">
@@ -308,7 +348,7 @@
           <circle id="tempArc" cx="50" cy="50" r="42" fill="none" stroke="#ff4d5a" stroke-width="10"
             stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="150"
             transform="rotate(-90 50 50)" />
-          <text id="tempNum" x="50" y="54" text-anchor="middle" fill="#e6edf7" font-size="22" font-weight="800">42°</text>
+          <text id="tempNum" x="50" y="54" text-anchor="middle" fill="#e6edf7" font-size="22" font-weight="800">54°</text>
           <text x="50" y="70" text-anchor="middle" fill="#8b99b3" font-size="9">情绪温度</text>
         </svg>
         <div class="temp-meta">
@@ -316,6 +356,16 @@
           <div id="posCapText" class="cap-text"></div>
         </div>
       </div>
+    </div>
+
+    <!-- V3.1 核心升级：八大重点游资龙虎榜统一追踪面板 -->
+    <div class="card" style="border-color: rgba(167,139,250,0.42);">
+      <div class="card-title">
+        <span>🔥 八大重点游资龙虎榜追踪面板</span>
+        <button class="btn-xs" onclick="jumpToPoolFilter('A','focus_yz')">看打板联动 →</button>
+      </div>
+      <div id="youziTrackerTabs" class="youzi-tabs"></div>
+      <div id="youziTrackerBody"></div>
     </div>
 
     <div class="card">
@@ -327,7 +377,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>龙虎榜雷达：真合力锁仓 vs 量化倒T/派发</span>
+        <span>龙虎榜雷达：真合力锁仓 vs 联合兑现/倒T</span>
       </div>
       <div id="lhbRadarBox"></div>
     </div>
@@ -352,10 +402,10 @@
     </div>
     <div class="chips" id="poolAFilters">
       <button class="chip active" data-f="all" onclick="setFilter('A','all',this)">全部</button>
+      <button class="chip" data-f="focus_yz" onclick="setFilter('A','focus_yz',this)">🔥 八大游资上榜</button>
       <button class="chip" data-f="bj_soe" onclick="setFilter('A','bj_soe',this)">北京/京属央企</button>
       <button class="chip" data-f="soe" onclick="setFilter('A','soe',this)">全部央国企</button>
       <button class="chip" data-f="T1" onclick="setFilter('A','T1',this)">T1 真合力</button>
-      <button class="chip" data-f="T2" onclick="setFilter('A','T2',this)">T2 强引导</button>
       <button class="chip" data-f="20cm" onclick="setFilter('A','20cm',this)">20cm弹性</button>
     </div>
     <div id="poolAList"></div>
@@ -389,9 +439,26 @@
     <div class="card">
       <div class="card-title">
         <span>今日一票否决硬黑名单 (Veto)</span>
-        <span class="sub">央企光环不可豁免</span>
+        <span class="sub">央企/游资光环不可豁免</span>
       </div>
       <div id="blacklistBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>八大重点游资席位画像与风控规则</span></div>
+      <table class="mini">
+        <thead><tr><th>游资</th><th>核心席位识别</th><th>策略定性</th></tr></thead>
+        <tbody>
+          <tr><td><strong>安贞门</strong></td><td>国泰海通北京安贞门</td><td>信创网安大票共振，与机构/深股通同榜优先加权</td></tr>
+          <tr><td><strong>国新北京分</strong></td><td>国新证券北京分公司</td><td>5000万-1亿波段做T猛攻，防隔日借涨停高抛</td></tr>
+          <tr><td><strong>章盟主</strong></td><td>国泰海通上海江苏路/中信杭州延安路</td><td>顶级大资金主线核心，多点高低切风向标</td></tr>
+          <tr><td><strong>彩田路</strong></td><td>华泰证券深圳彩田路</td><td>科技/量子单边大买(常零卖出)，次日防分歧</td></tr>
+          <tr><td><strong>桑田路</strong></td><td>国盛证券宁波桑田路</td><td>老牌顶级快节奏，兑现果断须防高位砸盘</td></tr>
+          <tr><td><strong>葛卫东</strong></td><td>国泰海通上海分公司/东方银城中路</td><td>重仓上亿博弈硬科技与情绪总龙，格局较大</td></tr>
+          <tr><td><strong>苏南帮</strong></td><td>华泰南京/无锡/国泰海通南京广州路</td><td>多席协同切换极快，重在同板块高切低</td></tr>
+          <tr><td><strong style="color:var(--warn)">三板哥⚠️</strong></td><td>联储宁波/华源深圳/天风江阴/招商建安路</td><td><strong>预警席位</strong>：2席同榜或高位触发 -0.5 防三板砸盘</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="card">
@@ -408,26 +475,14 @@
       </table>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>龙虎榜 T1–T4 席位穿透标准</span></div>
-      <table class="mini">
-        <thead><tr><th>评级</th><th>程序识别规则</th><th>分值</th></tr></thead>
-        <tbody>
-          <tr><td><span class="tag t1">T1 真合力</span></td><td>一线游资 + (机构或北向) 同步大额净买锁仓</td><td><strong>+2.0</strong></td></tr>
-          <tr><td><span class="tag t2">T2 强引导</span></td><td>知名一线游资或机构/北向单边大额净买</td><td><strong>+1.2~1.5</strong></td></tr>
-          <tr><td><span class="tag t3">T3 倒T预警</span></td><td>同席位对称度 min/max ≥ 70% 或拉萨系接盘</td><td><strong>-1.0</strong></td></tr>
-          <tr><td><span class="tag" style="color:var(--red)">T4 否决</span></td><td>机构 + 北向合计净流出 ≥ 5000 万</td><td><strong>-2.0 拦截</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-
     <details class="rule-fold">
-      <summary>▸ 2026 反量化融合四步 SOP 速查</summary>
+      <summary>▸ 龙虎榜 T1–T4 穿透标准 & 2026 反量化四步 SOP</summary>
       <div style="font-size:12px;color:#cfd9ea;margin-top:8px;">
-        <p>1. <strong>量能定仓位</strong>：1.3万亿存量市锁死 2-3 成试错，不信普涨只做主线前排。</p>
-        <p>2. <strong>买分歧不追一致</strong>：盯 9:20-9:25 不可撤单竞价，板块集体高开 ≥5% 严防量化兑现砸盘。</p>
-        <p>3. <strong>相对缩量芝麻点</strong>：趋势潜伏看近 3 日均量 ≤ 近 20 日峰值 30%，且回踩 20/30 日线不破年线。</p>
-        <p>4. <strong>三不再铁血止盈</strong>：不再新高、不再竞价高开、不再量价同增，触发 1 条减 1/3，3 条全中无条件清仓。</p>
+        <p>• <strong>T1 真合力锁仓 (+2.0)</strong>：核心一线游资(安贞门/彩田路/章盟主/葛卫东等) + 机构或北向同日大额净买。</p>
+        <p>• <strong>T2 单边强引导 (+1.2~1.5)</strong>：核心游资或机构/北向单边大买，无明显对称倒T。</p>
+        <p>• <strong>T3 倒T/三板组预警 (-0.5~-1.0)</strong>：同席位对称度 ≥70% 或三板组≥2席协同/高位现身。</p>
+        <p>• <strong>T4 主力派发 (-2.0 拦截)</strong>：机构 + 北向合计净流出 ≥5000 万，直接一票否决禁止晋级。</p>
+        <p>• <strong>铁律</strong>：1.3万亿存量市锁死 2-3 成试错；9:20-9:25 高开 ≥5% 缩量一致不追；趋势按 250 日线与「三不再」止盈。</p>
       </div>
     </details>
   </section>
@@ -444,13 +499,20 @@
 
     <div class="card">
       <div class="card-title">
-        <span>V3 龙虎榜席位真伪穿透计算器</span>
-        <button class="btn-xs" onclick="calcLhb()">计算评级</button>
+        <span>V3.1 八大游资 & 龙虎榜真伪穿透计算器</span>
+        <button class="btn-xs" onclick="calcLhb()">重算</button>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-xs" onclick="addPresetSeat('国泰海通北京安贞门', 8500, 0)">+安贞门</button>
+        <button class="btn-xs" onclick="addPresetSeat('国新证券北京分公司', 6800, 0)">+国新北京分</button>
+        <button class="btn-xs" onclick="addPresetSeat('章盟主(上海江苏路)', 5200, 0)">+章盟主</button>
+        <button class="btn-xs" onclick="addPresetSeat('华泰深圳彩田路', 6500, 0)">+彩田路</button>
+        <button class="btn-xs" onclick="addPresetSeat('国盛宁波桑田路', 4800, 0)">+桑田路</button>
+        <button class="btn-xs" onclick="addPresetSeat('葛卫东(国泰海通上海分)', 9500, 0)">+葛卫东</button>
+        <button class="btn-xs" onclick="addPresetSeat('苏南帮(华泰南京解放路)', 4200, 0)">+苏南帮</button>
+        <button class="btn-xs" style="color:var(--warn)" onclick="addPresetSeat('联储宁波(三板组)', 1800, 0)">+三板组⚠️</button>
         <button class="btn-xs" onclick="addPresetSeat('机构专用', 4500, 200)">+机构净买</button>
-        <button class="btn-xs" onclick="addPresetSeat('深股通专用', 1800, 300)">+北向净买</button>
-        <button class="btn-xs" onclick="addPresetSeat('章盟主(上海江苏路)', 2600, 0)">+一线游资</button>
+        <button class="btn-xs" onclick="addPresetSeat('深股通专用', 3200, 300)">+北向净买</button>
         <button class="btn-xs" onclick="addPresetSeat('国信浙江互联网', 9500, 8800)">+量化倒T</button>
         <button class="btn-xs" onclick="addPresetSeat('机构专用', 500, 6800)">+机构派发</button>
       </div>
@@ -459,7 +521,7 @@
         <button class="btn-xs" onclick="addPresetSeat('', 0, 0)">+ 空席位</button>
         <button class="btn-xs" onclick="clearSeats()">清空</button>
       </div>
-      <div id="lhbCalcResult" class="plan-box" style="margin-top:8px;">点击上方快捷席位或填入买卖金额（万元）自动识别 T1–T4 评级与倒T对称度。</div>
+      <div id="lhbCalcResult" class="plan-box" style="margin-top:8px;">点击上方快捷席位或填入买卖金额（万元），自动识别八大游资、T1–T4 评级、三板组预警与倒T对称度。</div>
     </div>
 
     <div class="card">
@@ -477,7 +539,7 @@
         <span>当日复盘手记 (按日期自动保存)</span>
         <button class="btn-xs" onclick="copyWechatReport()">复制微信复盘</button>
       </div>
-      <textarea id="dailyNotes" class="input" rows="4" placeholder="记录今日龙头情绪、明日9:20-9:25竞价重点观察、个人持仓防守位..." oninput="saveUserLocal()"></textarea>
+      <textarea id="dailyNotes" class="input" rows="4" placeholder="记录今日八大游资动向、明日9:20-9:25竞价重点观察、持仓防守位..." oninput="saveUserLocal()"></textarea>
     </div>
   </section>
 
@@ -485,7 +547,7 @@
   <nav class="tabbar">
     <button class="tab-btn active" onclick="switchTab('market', this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
-      <span>大盘温度</span>
+      <span>大盘游资</span>
     </button>
     <button class="tab-btn" onclick="switchTab('poolA', this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
@@ -515,11 +577,11 @@
     </div>
     <input type="hidden" id="addPoolType" value="A" />
     <div class="row2">
-      <div class="field"><label>股票名称</label><input id="fName" class="input" placeholder="如：中国卫星" /></div>
-      <div class="field"><label>代码</label><input id="fCode" class="input" placeholder="600118" /></div>
+      <div class="field"><label>股票名称</label><input id="fName" class="input" placeholder="如：中国长城" /></div>
+      <div class="field"><label>代码</label><input id="fCode" class="input" placeholder="000066" /></div>
     </div>
     <div class="row2">
-      <div class="field"><label>主线板块</label><input id="fSector" class="input" placeholder="如：商业航天/核电" /></div>
+      <div class="field"><label>主线板块</label><input id="fSector" class="input" placeholder="如：信创/网安/核电" /></div>
       <div class="field"><label>央国企 5 档加分</label>
         <select id="fSoe" class="input">
           <option value="北京央企">北京央企 (+2.0)</option>
@@ -537,7 +599,7 @@
           <option value="T1">T1 真合力锁仓 (+2.0)</option>
           <option value="T2">T2 强单边引导 (+1.2)</option>
           <option value="NONE" selected>未登榜 (+0.0)</option>
-          <option value="T3">T3 量化倒T预警 (-1.0)</option>
+          <option value="T3">T3 倒T/三板组预警 (-1.0)</option>
           <option value="T4">T4 机构北向派发 (-2.0 拦截)</option>
         </select>
       </div>
@@ -550,6 +612,7 @@
         </select>
       </div>
     </div>
+    <div class="field" id="fFocusYzWrap"><label>涉及八大重点游资标签（可选，逗号分隔）</label><input id="fFocusYz" class="input" placeholder="如：安贞门(+12697万), 国新北京分(+5595万)" /></div>
     <div class="field"><label>核心催化逻辑</label><input id="fCat" class="input" placeholder="五步法硬催化/量价特征..." /></div>
     <div class="field"><label>次日操作与防守剧本</label><textarea id="fPlan" class="input" rows="2" placeholder="竞价观察区间、均线买点、止损位..."></textarea></div>
     <button class="btn-primary" style="width:100%;" onclick="submitNewStock()">确认加入选股池</button>
@@ -584,7 +647,7 @@
       <button class="btn-primary" onclick="importJsonData()">覆盖导入 (限8支)</button>
       <button class="btn-xs" style="padding:8px;" onclick="copyJsonExport()">复制当前 JSON</button>
     </div>
-    <button class="btn-xs" style="width:100%;margin-top:8px;padding:9px;" onclick="copyWechatReport()">一键复制微信纯文本复盘报告</button>
+    <button class="btn-xs" style="width:100%;margin-top:8px;padding:9px;" onclick="copyWechatReport()">一键复制微信纯文本复盘报告 (含八大游资)</button>
   </div>
 </div>
 
@@ -594,200 +657,404 @@ const LHB_SCORE = { 'T1': 2.0, 'T2': 1.2, 'NONE': 0.0, 'T3': -1.0, 'T4': -2.0 };
 const STATUS_CYCLE = ['待观察', '重点盯', '已上车', '已止盈'];
 const SOP_ITEMS = [
   '15:30 核对两市成交额与封板率，锁定明日总仓位红线（缩量市 ≤3 成）',
-  '18:30 核对龙虎榜 T1–T4 穿透结果，排查量化等额倒T与机构北向派发',
+  '18:30 穿透八大重点游资（安贞门/国新/章盟主/彩田路/桑田路/葛卫东/苏南帮/三板组）龙虎榜动向',
   '19:30 复核交易所异动/高PE警示/澄清辟谣公告与 1 元面值退市黑名单',
-  '次日 09:00 核对隔夜美股/费城半导体、LPR/央行与周末突发消息真伪',
-  '次日 09:20–09:25 盯不可撤单竞价：平开~+3.5%承接优，高开≥5%防量化砸盘不追',
+  '次日 09:00 核对隔夜美股/费城半导体、LPR/央行与突发消息真伪',
+  '次日 09:20–09:25 盯不可撤单竞价：平开~+3.5%承接优，高开≥5%防量化/波段席位砸盘不追',
   '盘中严守防守线：打板破 5 日线/30分钟三死叉撤退，趋势新高按「三不再」分批锁盈'
 ];
 
-// 内置离线兜底快照（当直接 file:// 本地打开时使用）
+// 内置离线兜底快照（含 2026-12-29 八大游资真实追踪）
 const FALLBACK_DATA = {
-  "version": "V3-AUTO",
-  "trade_date": "2026-12-18",
-  "generated_at": "2026-12-18 18:32:00 CST",
-  "source": "GitHub Actions · AkShare 自动跑盘 (示范快照)",
+  "version": "V3.1-AUTO",
+  "trade_date": "2026-12-29",
+  "generated_at": "2026-12-29 17:45:00 CST",
+  "source": "V3.1 四大重点游资龙虎榜实证快照 (部署后每日18:30全自动更新)",
   "market": {
     "indices": [
       {
         "name": "上证指数",
         "code": "000001",
-        "close": 3619.74,
-        "pct_chg": 0.1
+        "close": 3598.5,
+        "pct_chg": 0.22
       },
       {
         "name": "深证成指",
         "code": "399001",
-        "close": 10722.55,
-        "pct_chg": -0.84
+        "close": 10765.4,
+        "pct_chg": 0.35
       },
       {
         "name": "创业板指",
         "code": "399006",
-        "close": 2338.39,
-        "pct_chg": -1.19
+        "close": 2346.2,
+        "pct_chg": 0.41
       },
       {
         "name": "科创50",
         "code": "000688",
-        "close": 1353.94,
-        "pct_chg": 0.28
+        "close": 1368.8,
+        "pct_chg": 0.65
       }
     ],
-    "total_amount_yi": 13500,
-    "up_count": 1631,
-    "down_count": 3725,
-    "zt_count": 50,
-    "dt_count": 22,
-    "broken_count": 20,
-    "seal_rate": 71.4,
+    "total_amount_yi": 13200,
+    "up_count": 2840,
+    "down_count": 2410,
+    "zt_count": 58,
+    "dt_count": 14,
+    "broken_count": 19,
+    "seal_rate": 75.3,
     "max_boards": 3,
-    "temperature": 42,
+    "temperature": 54,
     "regime": "存量缩量博弈期",
-    "position_cap": "严控 2—3 成试错，只买分歧承接、不追高开一致",
+    "position_cap": "严控 2—3 成试错；紧跟安贞门/彩田路+机构北向共振方向，严防三板组高位砸盘",
     "macro_notes": [
-      "两市成交 1.35 万亿存量博弈，缩量高开诱多易被量化兑现，严禁追高一致",
-      "富时中国 A50 调仓生效：新纳入高股息央国企（中国广核/华能水电/万华化学），剔除8只前期科技权重",
-      "十三部门印发《核技术应用产业发展指导意见》+ 气象台寒潮四预警 + 海南封关一周年免签实锤"
+      "12月29日最新龙虎榜：安贞门大举单边净买中国长城(1.27亿)+深股通共振、天融信(6185万)+机构共振，同时在英洛华(-6152万)逢高兑现",
+      "桑田路近两日以兑现为主（28日卖秦川机床4067万、29日卖英洛华3070万）；彩田路前期重仓东信和平(1.05亿)与国光电器(6521万)",
+      "三板组（联储宁波/华源深圳等）在埃泰克现典型隔日砸盘（22日买1556万→23日卖1599万），2板以上慎接防核按钮"
     ]
   },
   "soe_stats": {
-    "pool_1to2_soe_count": 5,
+    "pool_1to2_soe_count": 4,
     "pool_1to2_bj_central": 2,
     "pool_lurk_soe_count": 6,
     "pool_lurk_bj_central": 3
   },
+  "focus_youzi_tracker": [
+    {
+      "alias": "安贞门",
+      "role": "core_youzi",
+      "style": "国泰海通证券北京安贞门 · 大票/信创网安共振型，近期最活跃主攻席位",
+      "keywords_preview": [
+        "国泰海通证券股份有限公司北京安贞门"
+      ],
+      "trades": [
+        {
+          "date": "12-29",
+          "code": "000066",
+          "name": "中国长城",
+          "buy_wan": 12697.4,
+          "sell_wan": 0.0,
+          "net_wan": 12697.4,
+          "action": "单边锁仓买",
+          "note": "深股通+6657万 · 京属央企 · T1共振"
+        },
+        {
+          "date": "12-29",
+          "code": "002212",
+          "name": "天融信",
+          "buy_wan": 6186.2,
+          "sell_wan": 1.6,
+          "net_wan": 6184.6,
+          "action": "单边锁仓买",
+          "note": "机构专用同榜买三 · 网安主线"
+        },
+        {
+          "date": "12-29",
+          "code": "000795",
+          "name": "英洛华",
+          "buy_wan": 23.3,
+          "sell_wan": 6175.2,
+          "net_wan": -6151.9,
+          "action": "净卖出兑现",
+          "note": "涨停板逢高获利了结"
+        },
+        {
+          "date": "12-28",
+          "code": "600120",
+          "name": "浙江东方",
+          "buy_wan": 6181.5,
+          "sell_wan": 0.0,
+          "net_wan": 6181.5,
+          "action": "单边锁仓买",
+          "note": "买二席位 · 地方国企"
+        },
+        {
+          "date": "12-25",
+          "code": "002104",
+          "name": "恒宝股份",
+          "buy_wan": 3613.7,
+          "sell_wan": 0.0,
+          "net_wan": 3613.7,
+          "action": "单边锁仓买",
+          "note": "12-28已获利卖出兑现"
+        }
+      ]
+    },
+    {
+      "alias": "彩田路",
+      "role": "core_youzi",
+      "style": "华泰证券深圳彩田路 · 科技/量子/端侧AI猛攻，偏爱只买不卖大单",
+      "keywords_preview": [
+        "华泰证券股份有限公司深圳彩田路"
+      ],
+      "trades": [
+        {
+          "date": "12-25",
+          "code": "002045",
+          "name": "国光电器",
+          "buy_wan": 6521.0,
+          "sell_wan": 71.0,
+          "net_wan": 6450.0,
+          "action": "单边锁仓买",
+          "note": "端侧AI高换手35.2% · 28日机构转净卖需防分歧"
+        },
+        {
+          "date": "12-24",
+          "code": "002017",
+          "name": "东信和平",
+          "buy_wan": 10500.0,
+          "sell_wan": 0.0,
+          "net_wan": 10500.0,
+          "action": "单边锁仓买",
+          "note": "3日榜买1.05亿零卖出 · 与安贞门/机构共振 · 京属央企"
+        },
+        {
+          "date": "12-24",
+          "code": "002724",
+          "name": "海洋王",
+          "buy_wan": 4155.0,
+          "sell_wan": 0.0,
+          "net_wan": 4155.0,
+          "action": "净买入",
+          "note": "与安贞门(+4150万)合力抱团"
+        }
+      ]
+    },
+    {
+      "alias": "桑田路",
+      "role": "core_youzi",
+      "style": "国盛证券宁波桑田路 · 顶级大游资快进快出，近两日以逢高兑现为主",
+      "keywords_preview": [
+        "国盛证券股份有限公司宁波桑田路"
+      ],
+      "trades": [
+        {
+          "date": "12-29",
+          "code": "000795",
+          "name": "英洛华",
+          "buy_wan": 218.5,
+          "sell_wan": 3070.1,
+          "net_wan": -2851.6,
+          "action": "净卖出兑现",
+          "note": "与安贞门同步在卖榜兑现"
+        },
+        {
+          "date": "12-28",
+          "code": "000837",
+          "name": "秦川机床",
+          "buy_wan": 0.0,
+          "sell_wan": 4067.0,
+          "net_wan": -4067.0,
+          "action": "净卖出兑现",
+          "note": "机器人/机床方向兑现意图明确"
+        },
+        {
+          "date": "12-25",
+          "code": "600265",
+          "name": "*ST景谷",
+          "buy_wan": 154.1,
+          "sell_wan": 0.0,
+          "net_wan": 154.1,
+          "action": "净买入",
+          "note": "ST票被本系统Veto自动过滤"
+        },
+        {
+          "date": "12-22",
+          "code": "600246",
+          "name": "万通发展",
+          "buy_wan": 13000.0,
+          "sell_wan": 0.0,
+          "net_wan": 13000.0,
+          "action": "单边锁仓买",
+          "note": "1.30亿大手笔出击"
+        }
+      ]
+    },
+    {
+      "alias": "三板哥/三板组",
+      "role": "caution_youzi",
+      "style": "联储宁波/华源深圳/天风江阴/招商建安路等 · 偏爱一日游与三板砸盘，须重点防核按钮",
+      "keywords_preview": [
+        "联储证券宁波分公司",
+        "华源证券深圳分公司",
+        "天风证券江阴人民东路"
+      ],
+      "trades": [
+        {
+          "date": "12-25",
+          "code": "000985",
+          "name": "大庆华科",
+          "buy_wan": 0.0,
+          "sell_wan": 0.0,
+          "net_wan": 0.0,
+          "action": "⚠️三板组预警",
+          "note": "2板以上近期连续2日不给溢价，管住手不追高"
+        },
+        {
+          "date": "12-23",
+          "code": "001376",
+          "name": "埃泰克",
+          "buy_wan": 0.0,
+          "sell_wan": 1599.0,
+          "net_wan": -1599.0,
+          "action": "净卖出兑现",
+          "note": "隔日立刻全额砸出（典型一日游）"
+        },
+        {
+          "date": "12-22",
+          "code": "001376",
+          "name": "埃泰克",
+          "buy_wan": 1556.0,
+          "sell_wan": 0.0,
+          "net_wan": 1556.0,
+          "action": "⚠️三板组试盘",
+          "note": "小盘体量，次日即净卖1599万离场"
+        }
+      ]
+    }
+  ],
   "lhb_radar": {
     "bull_lock": [
       {
-        "code": "300086",
-        "name": "康芝药业",
+        "code": "000066",
+        "name": "中国长城",
         "tier": "T1",
-        "tag": "机构+5845万 & 章盟主+2457万 真合力锁仓"
+        "tag": "安贞门+12697万(零卖出) & 深股通+6657万 真合力锁仓"
       },
       {
-        "code": "603360",
-        "name": "百傲化学",
+        "code": "002212",
+        "name": "天融信",
         "tier": "T1",
-        "tag": "北向沪股通+1144万 & 游资低换手锁仓"
+        "tag": "安贞门+6185万 & 机构专用同榜共振"
       },
       {
-        "code": "002642",
-        "name": "荣联科技",
+        "code": "600120",
+        "name": "浙江东方",
         "tier": "T2",
-        "tag": "机构单边净买+5743万背书"
+        "tag": "28日安贞门+6181万 & 作手新一+4006万多游资合力"
       }
     ],
     "warn_trap": [
       {
-        "code": "002268",
-        "name": "电科网安",
-        "tag": "T4机构+北向合计净卖出2.47亿（放量长上影派发）"
+        "code": "000795",
+        "name": "英洛华",
+        "tag": "29日安贞门净卖6152万 + 桑田路净卖2852万 联合逢高兑现"
       },
       {
-        "code": "002086",
-        "name": "东方海洋",
-        "tag": "T3国信浙江互联网等额倒T + 39.8%高位死亡换手破位"
+        "code": "000837",
+        "name": "秦川机床",
+        "tag": "28日桑田路净卖出4067万，高位获利了结"
       },
       {
-        "code": "002583",
-        "name": "海能达",
-        "tag": "3日榜机构净卖2333万，借连板情绪兑现"
+        "code": "001376",
+        "name": "埃泰克",
+        "tag": "三板组22日净买1556万→23日净卖1599万（典型一日游）"
       }
     ]
   },
   "pool_1to2": [
     {
       "rank": 1,
-      "code": "300086",
-      "name": "康芝药业",
-      "sector": "海南自贸港",
-      "board_type": "双创20cm",
-      "close": 4.62,
-      "pct_chg": 20.0,
-      "turnover": 20.36,
-      "first_seal_time": "09:56:12",
-      "seal_amount_wan": 9850,
-      "seal_to_amount": 28.4,
-      "seal_to_float": 4.73,
-      "sector_zt_count": 9,
-      "soe_tier": "民企/无实控人",
-      "controller": "民营/20cm小盘弹性先锋",
-      "soe_bonus": 0.0,
+      "code": "000066",
+      "name": "中国长城",
+      "sector": "信创/自主算力",
+      "board_type": "主板10%",
+      "close": 16.8,
+      "pct_chg": 10.02,
+      "turnover": 9.8,
+      "first_seal_time": "10:15:00",
+      "seal_amount_wan": 21000,
+      "seal_to_amount": 22.5,
+      "seal_to_float": 2.4,
+      "sector_zt_count": 6,
+      "soe_tier": "京属央企",
+      "controller": "国务院国资委/中国电子集团",
+      "soe_bonus": 1.5,
       "lhb_tier": "T1",
       "lhb_score": 2.0,
-      "lhb_tag": "T1真合力锁仓(机构+5845万 & 章盟主+2457万)",
+      "lhb_tag": "T1真合力锁仓(安贞门+12697万 & 深股通+6657万)",
       "seat_highlights": [
-        "机构+5845万",
-        "章盟主+2457万"
+        "安贞门+12697万",
+        "深股通+6657万"
       ],
-      "strategy_score": 9.3,
-      "total_score": 11.3,
-      "ma5": 4.15,
-      "catalyst": "海南封关一周年+新增20国免签；20.8亿极小盘，唯一获机构+一线游资双锁仓的20cm先锋。",
-      "plan": "9:20-9:25盯平开~+4%良性承接，看海马汽车稳住板块情绪；盘中急杀回踩分时均价线转强试错，跌破5日线(4.15)无条件止损。",
+      "focus_youzi": [
+        "安贞门(+12697万)"
+      ],
+      "strategy_score": 8.9,
+      "total_score": 12.4,
+      "ma5": 15.2,
+      "catalyst": "12月29日涨停获安贞门单边锁仓1.27亿（零卖出）与深股通+6657万双合力背书，叠合中国电子系京属央企属性。",
+      "plan": "次日9:20-9:25盯平开~+3.5%承接，高开≥5%防缩量一致兑现；回踩分时均价线转强可试错，防守5日线。",
       "status": "重点盯"
     },
     {
       "rank": 2,
-      "code": "002017",
-      "name": "东信和平",
-      "sector": "电科系/AI网安",
+      "code": "002212",
+      "name": "天融信",
+      "sector": "网络安全/抗量子",
       "board_type": "主板10%",
-      "close": 18.46,
+      "close": 8.95,
       "pct_chg": 10.01,
-      "turnover": 15.58,
-      "first_seal_time": "10:18:05",
-      "seal_amount_wan": 14200,
-      "seal_to_amount": 9.1,
-      "seal_to_float": 1.33,
-      "sector_zt_count": 5,
-      "soe_tier": "京属央企",
-      "controller": "国务院国资委/中国电科",
-      "soe_bonus": 1.5,
-      "lhb_tier": "NONE",
-      "lhb_score": 0.0,
-      "lhb_tag": "未登榜(以盘口量价良性验伪)",
+      "turnover": 12.4,
+      "first_seal_time": "10:22:00",
+      "seal_amount_wan": 11800,
+      "seal_to_amount": 20.8,
+      "seal_to_float": 1.95,
+      "sector_zt_count": 6,
+      "soe_tier": "民企/无实控人",
+      "controller": "网安与抗量子核心",
+      "soe_bonus": 0.0,
+      "lhb_tier": "T1",
+      "lhb_score": 2.0,
+      "lhb_tag": "T1真合力锁仓(安贞门+6185万 & 机构买三同榜)",
       "seat_highlights": [
-        "电科系高低切活口"
+        "安贞门+6185万",
+        "机构专用同榜"
+      ],
+      "focus_youzi": [
+        "安贞门(+6185万)"
       ],
       "strategy_score": 8.6,
-      "total_score": 10.1,
-      "ma5": 16.92,
-      "catalyst": "周末美股Anthropic破2万亿+网安普涨超5%预期差；避开高位电科网安与高PE电科芯片，无异动监管压制。",
-      "plan": "盯电科系高低切节奏；平开~+3.5%放量承接优，忌缩量硬顶遭量化砸盘，防守5日线(16.92)。",
-      "status": "待观察"
+      "total_score": 10.6,
+      "ma5": 8.15,
+      "catalyst": "12月29日涨停获安贞门单边净买6185万（仅卖1.61万）且与机构专用席位同日共振，28日已有机构北向协同铺垫。",
+      "plan": "盯网安/量子板块梯队联动（看中国长城、吉大正元反馈），只做分歧回踩分时均价线承接，破5日线止损。",
+      "status": "重点盯"
     },
     {
       "rank": 3,
-      "code": "603360",
-      "name": "百傲化学",
-      "sector": "自主半导体材料",
+      "code": "600120",
+      "name": "浙江东方",
+      "sector": "多元金融/参股科技",
       "board_type": "主板10%",
-      "close": 24.85,
+      "close": 7.65,
       "pct_chg": 10.0,
-      "turnover": 3.89,
-      "first_seal_time": "10:09:40",
-      "seal_amount_wan": 11500,
-      "seal_to_amount": 36.1,
-      "seal_to_float": 3.12,
-      "sector_zt_count": 8,
-      "soe_tier": "民企/无实控人",
-      "controller": "民营/高度锁仓筹码",
-      "soe_bonus": 0.0,
-      "lhb_tier": "T1",
-      "lhb_score": 1.8,
-      "lhb_tag": "T1真合力锁仓(北向沪股通+1144万 & 游资锁仓)",
+      "turnover": 11.2,
+      "first_seal_time": "10:08:00",
+      "seal_amount_wan": 13500,
+      "seal_to_amount": 24.1,
+      "seal_to_float": 1.72,
+      "sector_zt_count": 4,
+      "soe_tier": "地方国企",
+      "controller": "浙江省国资委",
+      "soe_bonus": 0.5,
+      "lhb_tier": "T2",
+      "lhb_score": 1.5,
+      "lhb_tag": "T2一线游资共振(安贞门+6181万 & 作手新一+4006万)",
       "seat_highlights": [
-        "北向+1144万",
-        "换手仅3.89%"
+        "安贞门+6181万",
+        "作手新一+4006万"
       ],
-      "strategy_score": 8.2,
-      "total_score": 10.0,
-      "ma5": 22.8,
-      "catalyst": "科技大票普跌日逆势低换手封板，不在A50剔除名单且非纯存储，享受自主设备材料修复预期差。",
-      "plan": "若早盘受存储链拖累出现分歧低开/平开，放量站稳分时均价线具备穿越潜力，防守5日线(22.80)。",
-      "status": "重点盯"
+      "focus_youzi": [
+        "安贞门(+6181万)"
+      ],
+      "strategy_score": 8.3,
+      "total_score": 10.3,
+      "ma5": 6.95,
+      "catalyst": "12月28日龙虎榜获国新北京、安贞门(+6181万)、作手新一(+4006万)多路顶级大游资合力大买，地方国企安全垫。",
+      "plan": "看分歧换手承接不追高开一致，若盘中回踩5日线/均价线缩量企稳留意二波，破位即走。",
+      "status": "待观察"
     },
     {
       "rank": 4,
@@ -795,152 +1062,97 @@ const FALLBACK_DATA = {
       "name": "峨眉山A",
       "sector": "跨年文旅",
       "board_type": "主板10%",
-      "close": 14.28,
+      "close": 15.1,
       "pct_chg": 10.02,
-      "turnover": 9.42,
-      "first_seal_time": "09:48:33",
-      "seal_amount_wan": 23500,
-      "seal_to_amount": 41.2,
-      "seal_to_float": 3.15,
+      "turnover": 10.5,
+      "first_seal_time": "09:52:00",
+      "seal_amount_wan": 19500,
+      "seal_to_amount": 32.0,
+      "seal_to_float": 2.65,
       "sector_zt_count": 5,
       "soe_tier": "地方国企",
       "controller": "乐山市国资委",
       "soe_bonus": 0.5,
       "lhb_tier": "T2",
-      "lhb_score": 0.8,
-      "lhb_tag": "T2强封单引导(收盘封单2.35亿全市场前三)",
+      "lhb_score": 1.2,
+      "lhb_tag": "T2游资+外资合力净买背书",
       "seat_highlights": [
-        "封单2.35亿",
-        "封成比41.2%"
+        "轻资产盘活",
+        "跨年文旅高股息"
       ],
-      "strategy_score": 8.5,
-      "total_score": 9.8,
-      "ma5": 13.1,
-      "catalyst": "2027元旦火车票开售+跨年烟花搜索大增376%，筹码远比换手31%的西安饮食干净，最顺手承接海南溢出消费量能。",
-      "plan": "看弱转强+1%~+3.5%换手晋级2板，同步看凯撒旅业/海汽集团梯队联动，破5日线(13.10)撤退。",
+      "focus_youzi": [],
+      "strategy_score": 8.4,
+      "total_score": 10.1,
+      "ma5": 13.8,
+      "catalyst": "12月29日涨停，元旦跨年文旅催化+轻资产盘活存量资产，筹码结构健康且属地方国企。",
+      "plan": "盯元旦节前最后两个交易日兑现节奏，只看良性分歧回踩低吸，严防节前资金撤退。",
       "status": "待观察"
     },
     {
       "rank": 5,
-      "code": "002642",
-      "name": "荣联科技",
-      "sector": "AI应用/算力服务",
+      "code": "003029",
+      "name": "吉大正元",
+      "sector": "网络安全/抗量子",
       "board_type": "主板10%",
-      "close": 9.68,
+      "close": 25.96,
       "pct_chg": 10.0,
-      "turnover": 14.2,
-      "first_seal_time": "10:32:18",
-      "seal_amount_wan": 8600,
-      "seal_to_amount": 18.7,
-      "seal_to_float": 1.65,
-      "sector_zt_count": 5,
-      "soe_tier": "地方国企",
-      "controller": "济宁高新区国资",
-      "soe_bonus": 0.5,
+      "turnover": 11.1,
+      "first_seal_time": "10:35:00",
+      "seal_amount_wan": 9200,
+      "seal_to_amount": 18.2,
+      "seal_to_float": 2.02,
+      "sector_zt_count": 6,
+      "soe_tier": "民企/无实控人",
+      "controller": "抗量子密码核心",
+      "soe_bonus": 0.0,
       "lhb_tier": "T2",
-      "lhb_score": 1.4,
-      "lhb_tag": "T2机构真金白银净买背书(机构+5743万)",
+      "lhb_score": 0.8,
+      "lhb_tag": "T2抗量子小盘弹性活口(45.6亿流通盘)",
       "seat_highlights": [
-        "机构+5743万"
+        "抗量子密码",
+        "质押率下降"
       ],
-      "strategy_score": 7.8,
-      "total_score": 9.7,
-      "ma5": 8.85,
-      "catalyst": "AI智能体/企业级算力服务映射，龙虎榜获机构大额净买入5743万，筹码质量优于纯游资偷袭板。",
-      "plan": "盯早盘高开分歧回踩分时均线承接，不追超过+5%缩量一致，防守5日线(8.85)。",
+      "focus_youzi": [],
+      "strategy_score": 8.5,
+      "total_score": 9.3,
+      "ma5": 23.5,
+      "catalyst": "12月29日涨停，流通市值45.58亿弹性足，单季营收增超四成+合同负债增超五成，与天融信/中国长城联动。",
+      "plan": "避开高PE电科系老高标，盯天融信/中国长城开盘反馈，回踩分时均线不破试错，破5日线止损。",
       "status": "待观察"
     },
     {
       "rank": 6,
-      "code": "600396",
-      "name": "华电辽能",
-      "sector": "寒潮电力防御",
+      "code": "002017",
+      "name": "东信和平",
+      "sector": "网络安全/抗量子",
       "board_type": "主板10%",
-      "close": 3.85,
-      "pct_chg": 10.0,
-      "turnover": 7.85,
-      "first_seal_time": "10:41:20",
-      "seal_amount_wan": 9200,
-      "seal_to_amount": 26.5,
-      "seal_to_float": 1.62,
-      "sector_zt_count": 4,
+      "close": 20.59,
+      "pct_chg": 5.2,
+      "turnover": 19.5,
+      "first_seal_time": "分歧承接",
+      "seal_amount_wan": 0,
+      "seal_to_amount": 0.0,
+      "seal_to_float": 0.0,
+      "sector_zt_count": 6,
       "soe_tier": "京属央企",
-      "controller": "国务院国资委/中国华电集团",
+      "controller": "国务院国资委/中国电科",
       "soe_bonus": 1.5,
-      "lhb_tier": "NONE",
-      "lhb_score": 0.0,
-      "lhb_tag": "未登榜(低位首板封成比26.5%)",
+      "lhb_tier": "T1",
+      "lhb_score": 1.5,
+      "lhb_tag": "前期安贞门+彩田路(1.05亿)+机构深股通共振",
       "seat_highlights": [
-        "京属华电系",
-        "低位补涨"
+        "彩田路+1.05亿",
+        "安贞门+8200万"
       ],
-      "strategy_score": 7.8,
-      "total_score": 9.3,
-      "ma5": 3.52,
-      "catalyst": "气象台大风/冰冻/低温/暴雪四预警+冬季用电负荷创14.64亿千瓦新高，位置远低于高热区的大连热电。",
-      "plan": "属大盘科技分化时的防御跷跷板，平开~+3%回踩承接可试错，防守5日线(3.52)。",
-      "status": "待观察"
-    },
-    {
-      "rank": 7,
-      "code": "002255",
-      "name": "海陆重工",
-      "sector": "核电设备/核聚变",
-      "board_type": "主板10%",
-      "close": 7.92,
-      "pct_chg": 10.0,
-      "turnover": 11.4,
-      "first_seal_time": "11:05:10",
-      "seal_amount_wan": 8400,
-      "seal_to_amount": 21.0,
-      "seal_to_float": 1.55,
-      "sector_zt_count": 4,
-      "soe_tier": "民企/无实控人",
-      "controller": "核聚变核心设备商",
-      "soe_bonus": 0.0,
-      "lhb_tier": "NONE",
-      "lhb_score": 0.0,
-      "lhb_tag": "未登榜(无异动监管包袱)",
-      "seat_highlights": [
-        "低位首板",
-        "无异动压制"
+      "focus_youzi": [
+        "彩田路(+10500万)",
+        "安贞门(+8200万)"
       ],
-      "strategy_score": 8.4,
-      "total_score": 8.4,
-      "ma5": 7.25,
-      "catalyst": "十三部门核技术政策+1月合肥核聚变大会预期；位置显著低于已发异动的中广核技，承接核电外溢资金。",
-      "plan": "观察中广核技分歧时能否接棒成为主板低位活口，不追高开一致，防守5日线(7.25)。",
-      "status": "待观察"
-    },
-    {
-      "rank": 8,
-      "code": "002163",
-      "name": "海南发展",
-      "sector": "海南自贸港",
-      "board_type": "主板10%",
-      "close": 11.18,
-      "pct_chg": 10.04,
-      "turnover": 12.6,
-      "first_seal_time": "10:12:45",
-      "seal_amount_wan": 10800,
-      "seal_to_amount": 22.4,
-      "seal_to_float": 1.25,
-      "sector_zt_count": 9,
-      "soe_tier": "地方国企",
-      "controller": "海南省国资委",
-      "soe_bonus": 0.5,
-      "lhb_tier": "NONE",
-      "lhb_score": 0.0,
-      "lhb_tag": "未登榜(海南省国资核心平台)",
-      "seat_highlights": [
-        "海南国资",
-        "首封10:12"
-      ],
-      "strategy_score": 7.8,
-      "total_score": 8.3,
-      "ma5": 10.22,
-      "catalyst": "海南国资委直属免税/自贸平台，封关一周年免签政策落地直接受益，盘中封单较稳。",
-      "plan": "看海马汽车与康芝药业情绪反馈，只在板块分歧回踩均价线企稳时考虑低吸，破5日线(10.22)撤退。",
+      "strategy_score": 6.2,
+      "total_score": 9.2,
+      "ma5": 19.6,
+      "catalyst": "12月24日3日榜获彩田路1.05亿零卖出+安贞门+机构+深股通四方合力；注意12月连发3次异动且29日融资大增，只做分歧观察不追高。",
+      "plan": "已发异动公告，严禁盲目追高一致；仅观察回踩5/10日线承接反包，放量滞涨立即撤退。",
       "status": "待观察"
     }
   ],
@@ -952,7 +1164,7 @@ const FALLBACK_DATA = {
       "sector": "核技术/核电央企",
       "board_type": "双创20cm",
       "close": 13.17,
-      "pct_chg": 2.41,
+      "pct_chg": 1.25,
       "pe_ttm": 19.5,
       "vol_ratio_pct": 28.0,
       "ma20": 12.9,
@@ -972,18 +1184,18 @@ const FALLBACK_DATA = {
       ],
       "strategy_score": 9.3,
       "total_score": 11.3,
-      "catalyst": "33.5亿小盘北京央企，前三季净利+66.18%，8亿定增过审；十三部门核技术政策获官媒点名，盘轻无套牢。",
-      "plan": "9:20-9:25盯平开或+3%以内承接低吸；若被量化缩量顶一字则放弃不追，防守20日线(12.90)与年线(11.80)。",
+      "catalyst": "33.5亿小盘北京央企，前三季净利+66.18%，十三部门核技术政策硬催化，2+3暖空气带缩量蓄势。",
+      "plan": "回踩20/30日线缩量企稳分批潜伏，不追直线脉冲，防守年线。",
       "status": "重点盯"
     },
     {
       "rank": 2,
       "code": "600100",
       "name": "同方股份",
-      "sector": "核技术/核电央企",
+      "sector": "核技术/AI央企",
       "board_type": "主板10%",
       "close": 8.42,
-      "pct_chg": 1.08,
+      "pct_chg": 0.85,
       "pe_ttm": 32.0,
       "vol_ratio_pct": 26.5,
       "ma20": 8.3,
@@ -1003,8 +1215,8 @@ const FALLBACK_DATA = {
       ],
       "strategy_score": 9.1,
       "total_score": 11.1,
-      "catalyst": "中核集团旗下北京央企，同时卡位核技术应用与AI应用双主线，2+3结构健康且无连板异动压制。",
-      "plan": "回踩20/30日线(8.30/8.18)或分时均价线低吸潜伏，不追直线脉冲阳线，防守年线(7.60)。",
+      "catalyst": "中核集团旗下北京央企，卡位核技术应用与AI/信创双主线，无连板异动压制。",
+      "plan": "回踩20/30日线或分时均价线低吸潜伏，防守年线。",
       "status": "重点盯"
     },
     {
@@ -1014,7 +1226,7 @@ const FALLBACK_DATA = {
       "sector": "真注销回购中军",
       "board_type": "主板10%",
       "close": 76.5,
-      "pct_chg": 0.65,
+      "pct_chg": 0.45,
       "pe_ttm": 15.8,
       "vol_ratio_pct": 29.0,
       "ma20": 75.8,
@@ -1034,8 +1246,8 @@ const FALLBACK_DATA = {
       ],
       "strategy_score": 8.8,
       "total_score": 10.8,
-      "catalyst": "推出3-5亿元100%注销减资式回购，叠加富时A50新纳入被动配置托底，属替代应付式回购的硬核底仓。",
-      "plan": "防纳入生效后惯性冲高回落，等缩量回踩20/30日线(75.80/74.90)分批潜伏，年线(72.10)波段防守。",
+      "catalyst": "3-5亿元100%注销减资式回购+富时A50新纳入被动配置托底，业绩拐点明确。",
+      "plan": "等缩量回踩20/30日线分批潜伏，年线波段防守。",
       "status": "待观察"
     },
     {
@@ -1045,7 +1257,7 @@ const FALLBACK_DATA = {
       "sector": "防御电力/水电",
       "board_type": "主板10%",
       "close": 10.26,
-      "pct_chg": 0.98,
+      "pct_chg": 0.62,
       "pe_ttm": 21.4,
       "vol_ratio_pct": 27.2,
       "ma20": 10.12,
@@ -1065,18 +1277,18 @@ const FALLBACK_DATA = {
       ],
       "strategy_score": 8.6,
       "total_score": 10.6,
-      "catalyst": "富时A50新纳入+冬季用电负荷新高+全球紧缩下高股息现金流压舱石，站稳250日年线多头结构。",
-      "plan": "走波段低吸路线，回踩20/30日线(10.12/10.02)缩量承接分批配置，不追脉冲阳线。",
+      "catalyst": "A50新纳入+冬季用电负荷新高+高股息防御压舱石，站稳250日年线。",
+      "plan": "回踩20/30日线缩量承接分批配置，不追脉冲。",
       "status": "待观察"
     },
     {
       "rank": 5,
       "code": "003816",
       "name": "中国广核",
-      "sector": "核技术/核电央企",
+      "sector": "核电央企中军",
       "board_type": "主板10%",
       "close": 4.18,
-      "pct_chg": 1.21,
+      "pct_chg": 0.72,
       "pe_ttm": 18.6,
       "vol_ratio_pct": 28.8,
       "ma20": 4.1,
@@ -1096,8 +1308,8 @@ const FALLBACK_DATA = {
       ],
       "strategy_score": 8.6,
       "total_score": 10.1,
-      "catalyst": "A50新纳入+十三部门核技术政策+核电核准提速三重共振，弱势盘防御与政策兼具的央企中军。",
-      "plan": "回踩20/30日线(4.10/4.05)企稳低吸，防守年线(3.85)，主升段按'三不再'锁盈。",
+      "catalyst": "A50新纳入+核技术政策+核电核准提速三重共振。",
+      "plan": "回踩20/30日线企稳低吸，防守年线，主升段按'三不再'锁盈。",
       "status": "待观察"
     },
     {
@@ -1107,7 +1319,7 @@ const FALLBACK_DATA = {
       "sector": "真注销回购中军",
       "board_type": "双创20cm",
       "close": 38.9,
-      "pct_chg": 0.44,
+      "pct_chg": 0.38,
       "pe_ttm": 20.5,
       "vol_ratio_pct": 24.5,
       "ma20": 38.4,
@@ -1122,114 +1334,105 @@ const FALLBACK_DATA = {
       "in_a50": false,
       "safety_tags": [
         "100%真注销回购",
-        "回购占市值3.5%-5%",
         "相对缩量芝麻点"
       ],
       "strategy_score": 8.5,
       "total_score": 10.0,
-      "catalyst": "2-3亿元100%注销式回购诚意拉满，叠加核电密封件国产替代与Q3业绩现金流双转正。",
-      "plan": "缩量至20日峰值24.5%，回踩20/30日线(38.40/37.90)分批潜伏，防守年线(35.60)。",
+      "catalyst": "2-3亿100%注销式回购+核电密封国产替代+Q3业绩现金流双转正。",
+      "plan": "回踩20/30日线分批潜伏，防守年线。",
       "status": "待观察"
     },
     {
       "rank": 7,
       "code": "688072",
       "name": "拓荆科技",
-      "sector": "自主半导体设备/材料",
+      "sector": "自主半导体设备",
       "board_type": "双创20cm",
       "close": 168.4,
-      "pct_chg": -1.35,
+      "pct_chg": -0.85,
       "pe_ttm": 46.2,
       "vol_ratio_pct": 27.4,
       "ma20": 166.2,
       "ma30": 163.5,
       "ma250": 148.0,
-      "three_no_count": 1,
+      "three_no_count": 0,
       "soe_tier": "民企/无实控人",
-      "controller": "国产薄膜沉积与混合键合龙头",
+      "controller": "薄膜沉积与混合键合龙头",
       "soe_bonus": 0.0,
       "extra_bonus": 0.0,
       "has_cancel_buyback": false,
       "in_a50": false,
       "safety_tags": [
         "非A50剔除",
-        "非纯存储",
         "相对缩量芝麻点"
       ],
       "strategy_score": 9.1,
       "total_score": 9.1,
-      "catalyst": "晶圆扩产设备前置+HBM混合键合刚需，避开A50剔除与纯存储原厂，借外盘误杀砸出回踩口。",
-      "plan": "不接9:30头五分钟第一刀，等恐慌宣泄后回踩20/30日线(166.2/163.5)缩量止跌分批潜伏，年线(148.0)防守。",
+      "catalyst": "晶圆扩产前置设备+HBM混合键合刚需，站稳250日年线多头回踩。",
+      "plan": "缩量回踩20/30日线企稳分批潜伏，年线防守。",
       "status": "重点盯"
     },
     {
       "rank": 8,
       "code": "300604",
       "name": "长川科技",
-      "sector": "自主半导体设备/材料",
+      "sector": "自主半导体设备",
       "board_type": "双创20cm",
       "close": 42.15,
-      "pct_chg": -1.12,
+      "pct_chg": -0.6,
       "pe_ttm": 38.5,
       "vol_ratio_pct": 29.2,
       "ma20": 41.6,
       "ma30": 40.8,
       "ma250": 36.2,
-      "three_no_count": 1,
+      "three_no_count": 0,
       "soe_tier": "民企/无实控人",
-      "controller": "国产半导体测试机龙头",
+      "controller": "国产测试机龙头",
       "soe_bonus": 0.0,
       "extra_bonus": 0.0,
       "has_cancel_buyback": false,
       "in_a50": false,
       "safety_tags": [
-        "非A50剔除",
         "订单前置",
         "相对缩量芝麻点"
       ],
       "strategy_score": 8.9,
       "total_score": 8.9,
-      "catalyst": "HBM与先进封装测试机国产替代核心，大周期250日年线上方多头运行，缩量回踩均线支撑。",
-      "plan": "严禁追脉冲大阳，等早盘错杀回踩20/30日线(41.60/40.80)企稳低吸，跌破年线(36.20)清仓。",
+      "catalyst": "先进封装测试机国产替代核心，缩量回踩均线支撑。",
+      "plan": "回踩20/30日线企稳低吸，跌破年线清仓。",
       "status": "待观察"
     }
   ],
   "blacklist": [
     {
-      "code": "002086",
-      "name": "东方海洋",
-      "tag": "高位死亡换手+倒T",
-      "reason": "连续~40%死亡换手破位大跌(-8.28%)，量化席位等额倒T，三不再全中(3/3)"
+      "code": "000795",
+      "name": "英洛华",
+      "tag": "双游资联合兑现",
+      "reason": "12月29日涨停板遭安贞门(-6152万)与桑田路(-2852万)联手卖出，谨防次日分歧"
     },
     {
       "code": "002268",
       "name": "电科网安",
-      "tag": "T4机构北向派发",
-      "reason": "高位放量摸板不封留长上影，机构+北向净卖出近2.47亿元"
+      "tag": "高PE+机构派发",
+      "reason": "PE(TTM)高达455倍处历史100%分位，12月25日机构净卖出超1亿元"
+    },
+    {
+      "code": "002045",
+      "name": "国光电器",
+      "tag": "游资机构严重分歧",
+      "reason": "25日彩田路买6521万后，28日机构席位净卖出4265万形成对手盘"
+    },
+    {
+      "code": "000985",
+      "name": "大庆华科",
+      "tag": "⚠️三板组高位预警",
+      "reason": "三板组介入连板，近期三板组2板以上连续不给溢价，严防核按钮"
     },
     {
       "code": "600877",
       "name": "电科芯片",
       "tag": "高PE亏损警示",
-      "reason": "滚动市盈率高达1200倍且前三季亏损，虽属央企系仍触发一票否决"
-    },
-    {
-      "code": "000586",
-      "name": "汇源通信",
-      "tag": "公告辟谣伪题材",
-      "reason": "已明确公告无空芯光纤及相关制造产能，三板高危击鼓传花"
-    },
-    {
-      "code": "600606",
-      "name": "绿地控股",
-      "tag": "面值退市红线",
-      "reason": "股价跌破1元面值退市警戒线，地产债压与筹码踩踏未止"
-    },
-    {
-      "code": "603986",
-      "name": "兆易创新",
-      "tag": "历史顶部+A50剔除",
-      "reason": "处于历史高位且遭富时A50剔除，严禁长线幻想接左侧飞刀"
+      "reason": "滚动市盈率超千倍且前三季亏损，虽属央企系仍一票否决"
     }
   ]
 };
@@ -1237,9 +1440,10 @@ const FALLBACK_DATA = {
 let APP_DATA = JSON.parse(JSON.stringify(FALLBACK_DATA));
 let ARCHIVE_DATES = [FALLBACK_DATA.trade_date];
 let CURRENT_FILTER = { A: 'all', B: 'all' };
+let ACTIVE_YOUZI = 'ALL';
 let CALC_SEATS = [
-  { name: '机构专用', buy: 5845, sell: 0 },
-  { name: '章盟主(上海江苏路)', buy: 2457, sell: 0 }
+  { name: '国泰海通北京安贞门', buy: 12697, sell: 0 },
+  { name: '深股通专用', buy: 6657, sell: 0 }
 ];
 
 function showToast(msg) {
@@ -1250,7 +1454,7 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
 }
 
-function localKey(date) { return 'dragon_v3_user_' + (date || APP_DATA.trade_date); }
+function localKey(date) { return 'dragon_v31_user_' + (date || APP_DATA.trade_date); }
 
 function applyUserLocalOverlay() {
   try {
@@ -1312,14 +1516,14 @@ async function refreshFromCloud(manual = false) {
     renderAll();
     dot.className = 'dot';
     txt.textContent = `云端已同步 · ${APP_DATA.trade_date}`;
-    if (manual) showToast('已拉取云端最新复盘数据');
+    if (manual) showToast('已拉取云端最新复盘与八大游资数据');
   } catch (e) {
     applyUserLocalOverlay();
     renderDateSelect();
     renderAll();
     dot.className = 'dot offline';
     txt.textContent = `本地模式 · ${APP_DATA.trade_date}`;
-    if (manual) showToast('当前为本地离线文件，部署到 GitHub Pages 后即可云端同步');
+    if (manual) showToast('当前为本地离线文件，部署到 GitHub Pages 后即可自动同步');
   }
 }
 
@@ -1363,6 +1567,7 @@ function setFilter(pool, f, btn) {
 
 function renderAll() {
   renderMarket();
+  renderYouziTracker();
   renderPoolA();
   renderPoolB();
   renderVeto();
@@ -1370,6 +1575,90 @@ function renderAll() {
   renderSeatRows();
   calcLhb();
   calcSeal();
+}
+
+function selectYouziTab(alias) {
+  ACTIVE_YOUZI = alias;
+  renderYouziTracker();
+}
+
+function renderYouziTracker() {
+  const list = APP_DATA.focus_youzi_tracker || [];
+  const tabsEl = document.getElementById('youziTrackerTabs');
+  const bodyEl = document.getElementById('youziTrackerBody');
+  if (!list.length) {
+    tabsEl.innerHTML = '';
+    bodyEl.innerHTML = '<div class="sub">当前快照未包含重点游资龙虎榜数据。</div>';
+    return;
+  }
+
+  const totalTrades = list.reduce((acc, g) => acc + (g.trades || []).length, 0);
+  let tabsHtml = `<button class="yz-pill ${ACTIVE_YOUZI === 'ALL' ? 'active' : ''}" onclick="selectYouziTab('ALL')">全部8路 <span class="yz-cnt">${totalTrades}</span></button>`;
+  list.forEach(g => {
+    const isCaution = g.role === 'caution_youzi';
+    const cnt = (g.trades || []).length;
+    const activeCls = ACTIVE_YOUZI === g.alias ? 'active' : '';
+    const cautionCls = isCaution ? 'caution' : '';
+    const label = isCaution ? '三板哥⚠️' : g.alias;
+    tabsHtml += `<button class="yz-pill ${cautionCls} ${activeCls}" onclick="selectYouziTab('${g.alias}')">${label} <span class="yz-cnt">${cnt}</span></button>`;
+  });
+  tabsEl.innerHTML = tabsHtml;
+
+  if (ACTIVE_YOUZI === 'ALL') {
+    // 汇总模式：按日期倒序展示八大游资全部动态，突出大额净买与预警
+    const allRows = [];
+    list.forEach(g => {
+      (g.trades || []).forEach(t => allRows.push({ ...t, alias: g.alias, role: g.role }));
+    });
+    allRows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || Math.abs(b.net_wan || 0) - Math.abs(a.net_wan || 0));
+    bodyEl.innerHTML = allRows.slice(0, 12).map(t => renderYouziTradeCard(t, true)).join('')
+      + (allRows.length > 12 ? `<div class="sub" style="text-align:center;margin-top:4px;">上方展示最新 12 条，点击上方游资标签可逐路查看完整席位与操盘画像</div>` : '');
+  } else {
+    const grp = list.find(g => g.alias === ACTIVE_YOUZI) || list[0];
+    const isCaution = grp.role === 'caution_youzi';
+    const kws = (grp.keywords_preview || []).join(' / ');
+    let html = `<div class="yz-profile-box ${isCaution ? 'warn-box' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong style="color:${isCaution ? 'var(--warn)' : 'var(--gold)'};font-size:12px;">${grp.alias} · ${isCaution ? '风险预警型席位' : '核心主力追踪席位'}</strong>
+        <span class="sub">${(grp.trades || []).length} 条记录</span>
+      </div>
+      <div style="color:#cfd9ea;margin-bottom:4px;">${grp.style || ''}</div>
+      ${kws ? `<div class="sub">识别席位：${kws}</div>` : ''}
+    </div>`;
+    if (!(grp.trades || []).length) {
+      html += '<div class="sub" style="padding:10px;text-align:center;">当日龙虎榜前45热门股中未出现该席位大额买卖。</div>';
+    } else {
+      html += grp.trades.map(t => renderYouziTradeCard({ ...t, alias: grp.alias, role: grp.role }, false)).join('');
+    }
+    bodyEl.innerHTML = html;
+  }
+}
+
+function renderYouziTradeCard(t, showAlias) {
+  const isCaution = t.role === 'caution_youzi' || String(t.action || '').includes('⚠️');
+  const net = Number(t.net_wan || 0);
+  const rowCls = isCaution ? 'caution' : (net > 0 ? 'buy' : (net < 0 ? 'sell' : ''));
+  const moneyCls = isCaution && net === 0 ? 'flat' : (net > 0 ? 'up' : (net < 0 ? 'down' : 'flat'));
+  const netTxt = net === 0 ? '盘面预警' : `${net > 0 ? '+' : ''}${net.toFixed(0)}万`;
+  const tagCls = isCaution ? 't3' : (net > 0 ? 't1' : 'safe');
+  return `<div class="yz-trade-row ${rowCls}">
+    <div class="yz-trade-top">
+      <div>
+        ${showAlias ? `<span class="tag ${isCaution ? 't3' : 'yz-hot'}" style="margin-right:4px;">${t.alias}</span>` : ''}
+        <strong style="font-size:13px;">${t.name}</strong>
+        <span class="st-code">${t.code}</span>
+        <span class="sub" style="margin-left:4px;">${t.date || ''}</span>
+      </div>
+      <div style="text-align:right;">
+        <span class="yz-money ${moneyCls}">${netTxt}</span>
+        <span class="tag ${tagCls}" style="margin-left:4px;">${t.action || ''}</span>
+      </div>
+    </div>
+    <div class="yz-meta">
+      <span>买 ${Number(t.buy_wan || 0).toFixed(0)}万 / 卖 ${Number(t.sell_wan || 0).toFixed(0)}万</span>
+      <span style="color:#cfd9ea;">${t.note || ''}</span>
+    </div>
+  </div>`;
 }
 
 function renderMarket() {
@@ -1391,7 +1680,7 @@ function renderMarket() {
     <div class="stat-cell"><div class="k">连板高度</div><div class="v" style="color:var(--gold)">${m.max_boards} 板</div></div>
   `;
 
-  const temp = Math.max(0, Math.min(100, Number(m.temperature || 42)));
+  const temp = Math.max(0, Math.min(100, Number(m.temperature || 50)));
   const circ = 263.9;
   const arc = document.getElementById('tempArc');
   arc.setAttribute('stroke-dashoffset', (circ * (1 - temp / 100)).toFixed(1));
@@ -1444,10 +1733,10 @@ function renderPoolA() {
 
   const f = CURRENT_FILTER.A;
   const filtered = list.filter(s => {
+    if (f === 'focus_yz') return Array.isArray(s.focus_youzi) && s.focus_youzi.length > 0;
     if (f === 'bj_soe') return s.soe_tier === '北京央企' || s.soe_tier === '京属央企';
     if (f === 'soe') return (s.soe_bonus || 0) > 0;
     if (f === 'T1') return s.lhb_tier === 'T1';
-    if (f === 'T2') return s.lhb_tier === 'T2';
     if (f === '20cm') return (s.board_type || '').includes('20');
     return true;
   });
@@ -1462,6 +1751,10 @@ function renderPoolA() {
     const soeW = Math.max(0, (s.soe_bonus || 0) / 14 * 100);
     const lhbW = Math.max(0, (s.lhb_score || 0) / 14 * 100);
     const lhbCls = s.lhb_tier === 'T1' ? 't1' : (s.lhb_tier === 'T2' ? 't2' : (s.lhb_tier === 'T3' ? 't3' : ''));
+    const yzTags = (s.focus_youzi || []).map(y => {
+      const cls = y.includes('三板') ? 't3' : 'yz-hot';
+      return `<span class="tag ${cls}">🔥 ${y}</span>`;
+    }).join('');
     return `<div class="stock-card">
       <div class="stock-head">
         <div>
@@ -1482,6 +1775,7 @@ function renderPoolA() {
       </div>
       <div class="tags">
         <span class="tag ${soeBadgeClass(s.soe_tier)}">${s.soe_tier} +${s.soe_bonus}</span>
+        ${yzTags}
         <span class="tag ${lhbCls}">${s.lhb_tag}</span>
       </div>
       <div class="metrics-line">
@@ -1612,6 +1906,7 @@ function openAddModal(pool) {
     ? '新增一进二标的 (满8支自动淘汰末位)'
     : '新增趋势潜伏标的 (满8支自动淘汰末位)';
   document.getElementById('fLhbWrap').style.display = pool === 'A' ? 'block' : 'none';
+  document.getElementById('fFocusYzWrap').style.display = pool === 'A' ? 'block' : 'none';
   document.getElementById('fExtraWrap').style.display = pool === 'B' ? 'block' : 'none';
   openModal('addModal');
 }
@@ -1636,11 +1931,14 @@ function submitNewStock() {
     }
     const lhbScore = LHB_SCORE[lhb] || 0;
     const total = Number((baseScore + soeBonus + lhbScore).toFixed(1));
+    const focusYzRaw = document.getElementById('fFocusYz').value.trim();
+    const focusYz = focusYzRaw ? focusYzRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [];
     const entry = {
       code, name, sector, board_type: (code.startsWith('30') || code.startsWith('68')) ? '双创20cm' : '主板10%',
       close: '--', turnover: '--', first_seal_time: '手动', seal_to_amount: '--', ma5: '--',
       soe_tier: soe, soe_bonus: soeBonus, lhb_tier: lhb, lhb_score: lhbScore,
       lhb_tag: lhb === 'NONE' ? '未登榜' : `${lhb} 手动录入(${lhbScore >= 0 ? '+' : ''}${lhbScore})`,
+      focus_youzi: focusYz,
       strategy_score: baseScore, total_score: total, catalyst: cat, plan, status: '重点盯'
     };
     APP_DATA.pool_1to2 = APP_DATA.pool_1to2.filter(x => x.code !== code);
@@ -1676,8 +1974,8 @@ function submitNewStock() {
 
 function openMarketEditModal() {
   const m = APP_DATA.market;
-  document.getElementById('mAmt').value = m.total_amount_yi || 13500;
-  document.getElementById('mTemp').value = m.temperature || 42;
+  document.getElementById('mAmt').value = m.total_amount_yi || 13200;
+  document.getElementById('mTemp').value = m.temperature || 54;
   document.getElementById('mUp').value = m.up_count || 0;
   document.getElementById('mDown').value = m.down_count || 0;
   document.getElementById('mCap').value = m.position_cap || '';
@@ -1726,10 +2024,17 @@ function copyJsonExport() {
 
 function copyWechatReport() {
   const m = APP_DATA.market;
+  const yzSummary = (APP_DATA.focus_youzi_tracker || []).map(g => {
+    const top = (g.trades || []).slice(0, 2).map(t => `${t.name}(${t.net_wan > 0 ? '+' : ''}${Number(t.net_wan || 0).toFixed(0)}万)`).join('、');
+    return top ? `· ${g.alias}: ${top}` : '';
+  }).filter(Boolean);
   const lines = [
-    `【游资×量化 V3 复盘 · ${APP_DATA.trade_date}】`,
+    `【游资×量化 V3.1 复盘 · ${APP_DATA.trade_date}】`,
     `大盘：成交${(m.total_amount_yi/10000).toFixed(2)}万亿 | 涨${m.up_count}/跌${m.down_count} | 涨停${m.zt_count}(封板率${m.seal_rate}%) | 温度${m.temperature}°C`,
     `仓位红线：${m.regime} — ${m.position_cap}`,
+    ``,
+    `👀 八大重点游资龙虎榜追踪：`,
+    ...yzSummary,
     ``,
     `🔥 一进二打板池 (${APP_DATA.pool_1to2.length}/8)：`,
     ...APP_DATA.pool_1to2.map((s,i) => `${i+1}. ${s.name}(${s.code}) [${s.soe_tier}/${s.lhb_tier}] ${s.total_score}分 | ${s.sector}`),
@@ -1746,7 +2051,7 @@ function copyWechatReport() {
 
 // SOP 清单
 function renderChecklist() {
-  const k = 'dragon_v3_sop_' + APP_DATA.trade_date;
+  const k = 'dragon_v31_sop_' + APP_DATA.trade_date;
   let state = [];
   try { state = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
   document.getElementById('sopChecklist').innerHTML = SOP_ITEMS.map((txt, i) => {
@@ -1758,7 +2063,7 @@ function renderChecklist() {
   }).join('');
 }
 function toggleSop(idx, checked) {
-  const k = 'dragon_v3_sop_' + APP_DATA.trade_date;
+  const k = 'dragon_v31_sop_' + APP_DATA.trade_date;
   let state = [];
   try { state = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
   state[idx] = checked;
@@ -1766,11 +2071,11 @@ function toggleSop(idx, checked) {
   renderChecklist();
 }
 function resetChecklist() {
-  localStorage.removeItem('dragon_v3_sop_' + APP_DATA.trade_date);
+  localStorage.removeItem('dragon_v31_sop_' + APP_DATA.trade_date);
   renderChecklist();
 }
 
-// V3 龙虎榜席位穿透计算器
+// V3.1 龙虎榜席位真伪穿透计算器（与 Python 后端同步支持八大游资 + 三板组预警）
 function renderSeatRows() {
   document.getElementById('lhbSeatRows').innerHTML = CALC_SEATS.map((s, i) => `
     <div class="seat-row">
@@ -1788,8 +2093,11 @@ function addPresetSeat(name, buy, sell) {
 }
 function clearSeats() { CALC_SEATS = []; renderSeatRows(); calcLhb(); }
 function calcLhb() {
-  let inst = 0, north = 0, youzi = 0, doT = 0;
+  let inst = 0, north = 0, coreYz = 0, sanbanCnt = 0, sanbanNet = 0, doT = 0;
   const doTList = [];
+  const CORE_RE = /安贞门|彩田路|桑田路|章盟主|江苏路|延安路|葛卫东|国泰海通上海分|国泰君安上海分|银城中路|苏南帮|南京解放路|南京中华路|南京广州路|无锡解放西路|无锡梁清路|无锡清扬路|苏州聚茂街|国新证券北京|国新北京|陈小群|黄河路|呼家楼|作手新一|方新侠|消闲派|养家|六一/;
+  const SANBAN_RE = /三板|联储.*宁波|华源.*深圳|天风.*江阴|招商.*建安路|信达.*瓯江路/;
+
   CALC_SEATS.forEach(s => {
     const net = (s.buy || 0) - (s.sell || 0);
     const mx = Math.max(s.buy || 0, s.sell || 0), mn = Math.min(s.buy || 0, s.sell || 0);
@@ -1800,17 +2108,22 @@ function calcLhb() {
     }
     if (s.name.includes('机构')) inst += net;
     else if (s.name.includes('股通') || s.name.includes('北向')) north += net;
-    else if (/章盟主|陈小群|呼家楼|作手新一|方新侠|消闲派|养家|六一|江苏路|黄河路/.test(s.name)) youzi += net;
+    else if (SANBAN_RE.test(s.name)) { sanbanCnt++; sanbanNet += net; }
+    else if (CORE_RE.test(s.name)) coreYz += net;
   });
+
   let verdict = '常规接力 (+0.3)', color = 'var(--blue)';
   if (inst + north <= -5000) { verdict = '⛔ T4 主力集体派发 (-2.0，直接一票否决！)'; color = 'var(--red)'; }
   else if (doT >= 1) { verdict = `⚠️ T3 量化等额倒T预警 (-1.0) · 检出: ${doTList.join('、')}`; color = 'var(--warn)'; }
-  else if (youzi >= 1000 && (inst >= 1000 || north >= 1000)) { verdict = '🔥 T1 顶级真合力锁仓 (+2.0)'; color = 'var(--red)'; }
-  else if (youzi >= 1500 || inst >= 2000 || north >= 1500) { verdict = '✅ T2 单边强引导 (+1.2 ~ +1.5)'; color = 'var(--green)'; }
+  else if (sanbanCnt >= 2) { verdict = `⚠️ 三板组多席协同预警 (-0.5) · ${sanbanCnt}席同榜，谨防次日三板砸盘`; color = 'var(--warn)'; }
+  else if ((coreYz >= 1000 && (inst >= 1000 || north >= 1000)) || (inst >= 3000 && north >= 1000)) { verdict = '🔥 T1 顶级真合力锁仓 (+2.0)'; color = 'var(--red)'; }
+  else if (coreYz >= 1500) { verdict = '✅ T2 重点游资单边强引导 (+1.5)'; color = 'var(--green)'; }
+  else if (inst >= 2000 || north >= 1500) { verdict = '✅ T2 机构/北向净买背书 (+1.2)'; color = 'var(--green)'; }
+  else if (sanbanCnt === 1 && sanbanNet >= 800) { verdict = '⚠️ 三板组低位单席试盘 (+0.3，防次日一日游兑现)'; color = 'var(--warn)'; }
 
   const box = document.getElementById('lhbCalcResult');
   box.style.borderLeftColor = color;
-  box.innerHTML = `<strong style="color:${color}">${verdict}</strong><br><span class="sub">机构净买: ${inst.toFixed(0)}万 | 北向净买: ${north.toFixed(0)}万 | 一线游资净买: ${youzi.toFixed(0)}万 | 倒T席位: ${doT}个</span>`;
+  box.innerHTML = `<strong style="color:${color}">${verdict}</strong><br><span class="sub">机构: ${inst.toFixed(0)}万 | 北向: ${north.toFixed(0)}万 | 核心游资: ${coreYz.toFixed(0)}万 | 三板组: ${sanbanCnt}席 | 倒T: ${doT}席</span>`;
 }
 
 function calcSeal() {
@@ -1823,7 +2136,6 @@ function calcSeal() {
   document.getElementById('sealResult').innerHTML = `<strong>${grade}</strong><br><span class="sub">封成比 ${rAmt.toFixed(1)}% (标准≥20%) · 封流比 ${rFlt.toFixed(2)}% (标准≥3%)</span>`;
 }
 
-// 启动：优先从云端 ./data/daily_data.json 自动拉取
 refreshFromCloud(false);
 </script>
 </body>
