@@ -30,5 +30,6 @@ jobs:
             echo "央国企底表无变更。"
           else
             git commit -m "chore(soe): 季度同步全市场央国企5档底表"
+            git pull --rebase origin main
             git push
           fi
